@@ -314,7 +314,7 @@ export function ProjectsSection() {
               style={{ clipPath: headerClip, y: headerY }}
               className="font-heading font-semibold text-[clamp(2.1rem,3.8vw,3.15rem)] leading-[1.06] tracking-[-0.025em] text-white text-balance"
             >
-              Built &amp; shipped web applications
+              Featured Projects
             </motion.h2>
           </div>
 
