@@ -1,6 +1,6 @@
 # Basanta Duwal — Developer Portfolio
 
-A cinematic, responsive developer portfolio built with React, TypeScript, Vite, Tailwind CSS, and Motion. It presents Basanta Duwal's profile, skills, education, CV, and selected web development projects.
+A cinematic, responsive developer portfolio built with Next.js (App Router), React, JavaScript (JSX), Tailwind CSS, and Motion. It presents Basanta Duwal's profile, skills, education, CV, and selected web development projects.
 
 ## Live Portfolio
 
@@ -10,25 +10,23 @@ A cinematic, responsive developer portfolio built with React, TypeScript, Vite, 
 
 ## Features
 
-- Scroll-based parallax hero with an interactive background video
+- Scroll-based parallax hero with an interactive mouse-scrubbed background video
 - Animated cursor spotlight and reduced-motion support
 - Filterable project gallery for Full-Stack and Frontend work
-- Live project previews using embedded deployment URLs
+- Live project previews using scaled embedded deployment URLs
 - Project detail dialogs with technology stacks and key contributions
-- Skills, education, contact, and downloadable CV sections
+- Skills, education, contact, and downloadable/previewable CV sections
 - Responsive navigation and layouts for mobile and desktop
 - Contact form that validates input and opens the visitor's email application
 - Copy-to-clipboard email actions
 
 ## Tech Stack
 
-- React 19
-- TypeScript
-- Vite
-- Tailwind CSS 4
-- Motion
-- Lucide React
-- Google Fonts
+- Next.js 16 (App Router)
+- React 19 (JSX)
+- Tailwind CSS 4 (`@tailwindcss/postcss`)
+- Motion (`motion/react`)
+- `next/font/google` (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`)
 
 ## Selected Projects
 
@@ -42,7 +40,7 @@ A cinematic, responsive developer portfolio built with React, TypeScript, Vite, 
 
 ### Prerequisites
 
-- Node.js 20.19+ or 22.12+
+- Node.js 20+
 - npm
 
 ### Installation
@@ -65,12 +63,10 @@ The development server runs at `http://localhost:3000`.
 
 ```bash
 npm run build
-npm run preview
+npm run start
 ```
 
-The production-ready files are generated in `dist/`.
-
-### TypeScript Validation
+### Linting
 
 ```bash
 npm run lint
@@ -81,43 +77,50 @@ npm run lint
 ```text
 portfolioWebsite/
 ├── public/
-│   └── assets/
-│       └── aistudio/       # CV and media assets
+│   ├── assets/
+│   │   └── aistudio/              # CV PDF and video assets
+│   └── favicon.ico
 ├── src/
-│   ├── components/         # Portfolio sections and UI components
+│   ├── app/
+│   │   ├── globals.css            # Global theme, Tailwind CSS v4, keyframes
+│   │   ├── layout.jsx             # Root layout, Google Fonts, metadata
+│   │   └── page.jsx               # Home page composing all sections
+│   ├── components/
+│   │   ├── common/
+│   │   │   ├── CursorGlow.jsx     # Reactive cursor aura and click ripples
+│   │   │   └── MotionProvider.jsx # Reduced-motion configuration wrapper
+│   │   ├── layout/
+│   │   │   ├── EditorialRibbon.jsx
+│   │   │   └── Navbar.jsx
+│   │   ├── sections/
+│   │   │   ├── ContactSection.jsx
+│   │   │   ├── HeroSection.jsx
+│   │   │   ├── ProjectsSection.jsx
+│   │   │   ├── SkillsEducationSection.jsx
+│   │   │   └── TechEcosystemSection.jsx
+│   │   └── ui/
+│   │       ├── BackgroundVideo.jsx
+│   │       └── ProjectVisual.jsx
 │   ├── data/
-│   │   └── portfolioData.ts
-│   ├── hooks/
-│   ├── App.tsx
-│   ├── index.css
-│   └── main.tsx
-├── index.html
+│   │   └── portfolioData.js       # Profile, projects, skills, and education data
+│   └── hooks/
+│       └── useTypewriter.js       # Typewriter animation hook
+├── eslint.config.mjs
+├── jsconfig.json
+├── next.config.mjs
 ├── package.json
-├── tsconfig.json
-└── vite.config.ts
+└── postcss.config.mjs
 ```
-
-## Environment Variables
-
-The current portfolio UI does not require API keys or environment variables for local development.
-
-An [.env.example](.env.example) file is included for compatibility with hosted AI Studio or Cloud Run environments. Values such as `GEMINI_API_KEY` and `APP_URL` are not used by the portfolio's current React components.
-
-Never commit a real `.env` file or secrets to source control.
 
 ## Customization
 
-- Update profile, education, skills, projects, and social links in `src/data/portfolioData.ts`.
-- Adjust page sections in `src/components/`.
-- Change the global theme, typography, and base styles in `src/index.css`.
-- Replace media and the CV under `public/assets/aistudio/`.
+- Update profile, education, skills, projects, and social links in `src/data/portfolioData.js`.
+- Edit page sections under `src/components/sections/`, UI widgets under `src/components/ui/`, and layout chrome under `src/components/layout/`.
+- Adjust global styles and animations in `src/app/globals.css`.
+- Replace media and CV assets under `public/assets/aistudio/`.
 
 ## Contact
 
 - Email: basantaduwal10@gmail.com
 - Phone: +977 9767234983
 - Location: Kamalbinayak, Bhaktapur
-
-## License
-
-This project is provided for portfolio and educational use.

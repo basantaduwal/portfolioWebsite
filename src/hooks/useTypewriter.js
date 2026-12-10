@@ -1,0 +1,38 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+
+export function useTypewriter(text, speed = 38, startDelay = 600) {
+  const [displayed, setDisplayed] = useState('');
+  const [done, setDone] = useState(false);
+
+  useEffect(() => {
+    let index = 0;
+    let intervalId;
+
+    const timeoutId = window.setTimeout(() => {
+      setDisplayed('');
+      setDone(false);
+
+      intervalId = window.setInterval(() => {
+        index += 1;
+        setDisplayed(text.slice(0, index));
+        if (index >= text.length) {
+          if (intervalId !== undefined) {
+            window.clearInterval(intervalId);
+          }
+          setDone(true);
+        }
+      }, speed);
+    }, startDelay);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      if (intervalId !== undefined) {
+        window.clearInterval(intervalId);
+      }
+    };
+  }, [text, speed, startDelay]);
+
+  return { displayed, done };
+}
