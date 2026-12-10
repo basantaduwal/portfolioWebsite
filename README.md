@@ -4,7 +4,7 @@ A cinematic, responsive developer portfolio built with React, TypeScript, Vite, 
 
 ## Live Portfolio
 
-- Portfolio: https://basantaduwal.vercel.app
+- Portfolio: https://basanta-d.vercel.app/
 - GitHub: https://github.com/basantaduwal
 - LinkedIn: https://www.linkedin.com/in/basantaduwal
 
