@@ -78,7 +78,7 @@ export default async function ProjectCaseStudyPage({ params }) {
             {project.subtitle}
           </p>
           <p className="text-[16px] sm:text-[17px] leading-[1.7] text-white/80 max-w-3xl mt-5">
-            {project.overview}
+            {project.overview || project.summary}
           </p>
 
           <div className="flex flex-wrap items-center gap-4 mt-7">
@@ -113,7 +113,7 @@ export default async function ProjectCaseStudyPage({ params }) {
               Key Contributions
             </h2>
             <ul className="space-y-3 text-[15px] leading-[1.65] text-white/80">
-              {project.highlights.map((bullet) => (
+              {(project.highlights || []).map((bullet) => (
                 <li key={bullet} className="flex items-start gap-2.5">
                   <span aria-hidden="true" className="text-[#F2B705] mt-0.5">
                     —
@@ -128,39 +128,45 @@ export default async function ProjectCaseStudyPage({ params }) {
                 Tech Stack
               </p>
               <p className="font-mono text-[13px] text-white/75 leading-relaxed">
-                {project.stack.join(' · ')}
+                {(project.stack || []).join(' · ')}
               </p>
             </div>
           </div>
 
           <div className="lg:col-span-7 space-y-6">
-            <h2 className="font-heading font-semibold text-[24px] tracking-[-0.02em] text-white">
-              System Architecture
-            </h2>
-            <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
-              {project.architecture.map((layer) => (
-                <div
-                  key={layer.label}
-                  className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-baseline"
-                >
-                  <h3 className="sm:col-span-4 font-mono text-[12px] uppercase tracking-[0.1em] text-[#F2B705]">
-                    {layer.label}
-                  </h3>
-                  <p className="sm:col-span-8 text-[15px] leading-[1.65] text-white/80">
-                    {layer.detail}
-                  </p>
+            {Array.isArray(project.architecture) && project.architecture.length > 0 && (
+              <>
+                <h2 className="font-heading font-semibold text-[24px] tracking-[-0.02em] text-white">
+                  System Architecture
+                </h2>
+                <div className="divide-y divide-white/[0.08] border-y border-white/[0.08]">
+                  {project.architecture.map((layer) => (
+                    <div
+                      key={layer.label}
+                      className="py-5 grid grid-cols-1 sm:grid-cols-12 gap-2 sm:gap-5 items-baseline"
+                    >
+                      <h3 className="sm:col-span-4 font-mono text-[12px] uppercase tracking-[0.1em] text-[#F2B705]">
+                        {layer.label}
+                      </h3>
+                      <p className="sm:col-span-8 text-[15px] leading-[1.65] text-white/80">
+                        {layer.detail}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              ))}
-            </div>
+              </>
+            )}
 
-            <div className="rounded-2xl border border-white/[0.09] bg-[#0B0B0D] p-6">
-              <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45 mb-2">
-                Engineering Focus
-              </p>
-              <p className="text-[15px] leading-[1.7] text-white/80">
-                {project.challenges}
-              </p>
-            </div>
+            {project.challenges && (
+              <div className="rounded-2xl border border-white/[0.09] bg-[#0B0B0D] p-6">
+                <p className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45 mb-2">
+                  Engineering Focus
+                </p>
+                <p className="text-[15px] leading-[1.7] text-white/80">
+                  {project.challenges}
+                </p>
+              </div>
+            )}
           </div>
         </section>
 

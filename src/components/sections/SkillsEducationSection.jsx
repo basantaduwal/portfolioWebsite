@@ -79,7 +79,7 @@ export function SkillsEducationSection() {
   }, [cvModalOpen]);
 
   const matchingProjects = activeSkill
-    ? PROJECTS.filter((project) => project.relatedSkills.includes(activeSkill))
+    ? PROJECTS.filter((project) => project.relatedSkills?.includes(activeSkill))
     : [];
 
   return (

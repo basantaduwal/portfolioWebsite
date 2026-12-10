@@ -155,7 +155,7 @@ function StackingProjectCard({
               </p>
 
               <p className="font-mono text-[12px] text-white/45 mt-5 leading-relaxed">
-                {project.stack.join(' · ')}
+                {(project.stack || []).join(' · ')}
               </p>
             </div>
 
@@ -380,7 +380,7 @@ export function ProjectsSection() {
                   Key Contributions
                 </h4>
                 <ul className="space-y-2.5 text-[15px] leading-relaxed text-white/85">
-                  {selectedProject.highlights.map((bullet) => (
+                  {(selectedProject.highlights || []).map((bullet) => (
                     <li key={bullet} className="flex items-start gap-2.5">
                       <span aria-hidden="true" className="text-[#F2B705] mt-0.5">
                         —
@@ -393,7 +393,7 @@ export function ProjectsSection() {
 
               <div className="mt-6 pt-5 border-t border-white/10">
                 <p className="font-mono text-[12px] text-white/45 mb-4">
-                  Stack: {selectedProject.stack.join(' · ')}
+                  Stack: {(selectedProject.stack || []).join(' · ')}
                 </p>
 
                 <div className="flex flex-wrap items-center gap-4">
