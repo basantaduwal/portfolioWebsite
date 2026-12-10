@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { CursorGlow } from '@/components/common/CursorGlow';
-import { Navbar } from '@/components/layout/Navbar';
-import { ProjectVisual } from '@/components/ui/ProjectVisual';
-import { PROJECTS } from '@/data/portfolioData';
+import { CursorGlow } from '../../../components/common/CursorGlow';
+import { Navbar } from '../../../components/layout/Navbar';
+import { ProjectVisual } from '../../../components/ui/ProjectVisual';
+import { PROJECTS } from '../../../data/portfolioData';
 
 export function generateStaticParams() {
   return PROJECTS.map((project) => ({

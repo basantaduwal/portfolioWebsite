@@ -8,8 +8,8 @@ import {
   useTransform,
 } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { TypedHeading } from '@/components/ui/TypedHeading';
-import { PROFILE } from '@/data/portfolioData';
+import { TypedHeading } from '../ui/TypedHeading';
+import { PROFILE } from '../../data/portfolioData';
 
 const EASE_OUT = [0.16, 1, 0.3, 1];
 const CONTACT_BG_VIDEO_URL =

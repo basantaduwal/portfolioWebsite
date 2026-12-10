@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { PROFILE } from '@/data/portfolioData';
+import { PROFILE } from '../../../data/portfolioData';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

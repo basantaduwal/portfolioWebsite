@@ -11,9 +11,9 @@ import {
 } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { ProjectVisual } from '@/components/ui/ProjectVisual';
-import { TypedHeading } from '@/components/ui/TypedHeading';
-import { PROJECTS } from '@/data/portfolioData';
+import { ProjectVisual } from '../ui/ProjectVisual';
+import { TypedHeading } from '../ui/TypedHeading';
+import { PROJECTS } from '../../data/portfolioData';
 
 const FILTERS = ['All', 'Full-Stack', 'Frontend'];
 const EASE_OUT = [0.16, 1, 0.3, 1];

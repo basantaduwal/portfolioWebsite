@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { PROFILE } from '@/data/portfolioData';
+import { PROFILE } from '../../data/portfolioData';
 
 const NAV_LINKS = [
   { id: 'work', label: 'Work', href: '/#work' },

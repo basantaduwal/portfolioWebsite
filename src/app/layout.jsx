@@ -3,8 +3,8 @@ import {
   JetBrains_Mono,
   Plus_Jakarta_Sans,
 } from 'next/font/google';
-import { MotionProvider } from '@/components/common/MotionProvider';
-import { PROFILE } from '@/data/portfolioData';
+import { MotionProvider } from '../components/common/MotionProvider';
+import { PROFILE } from '../data/portfolioData';
 import './globals.css';
 
 const bricolageGrotesque = Bricolage_Grotesque({

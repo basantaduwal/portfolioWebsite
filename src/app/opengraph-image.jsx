@@ -1,6 +1,5 @@
 import { ImageResponse } from 'next/og';
 
-export const runtime = 'edge';
 export const alt = 'Basanta Duwal — Full-Stack & Frontend Web Developer Portfolio';
 export const size = {
   width: 1200,

@@ -2,10 +2,10 @@
 
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { useRef, useState } from 'react';
-import { BackgroundVideo } from '@/components/ui/BackgroundVideo';
-import { TypedHeading } from '@/components/ui/TypedHeading';
-import { PROFILE } from '@/data/portfolioData';
-import { useTypewriter } from '@/hooks/useTypewriter';
+import { BackgroundVideo } from '../ui/BackgroundVideo';
+import { TypedHeading } from '../ui/TypedHeading';
+import { PROFILE } from '../../data/portfolioData';
+import { useTypewriter } from '../../hooks/useTypewriter';
 
 const HERO_BIO =
   'Building responsive full-stack web applications with React, Next.js, Node.js, and Express.';

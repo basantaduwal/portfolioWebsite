@@ -2,7 +2,7 @@
 
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { useRef } from 'react';
-import { TypedHeading } from '@/components/ui/TypedHeading';
+import { TypedHeading } from '../ui/TypedHeading';
 
 const ROW_ONE = [
   {

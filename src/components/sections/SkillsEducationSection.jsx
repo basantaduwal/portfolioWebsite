@@ -9,13 +9,13 @@ import {
 } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { TypedHeading } from '@/components/ui/TypedHeading';
+import { TypedHeading } from '../ui/TypedHeading';
 import {
   EDUCATION,
   PROFILE,
   PROJECTS,
   SKILL_GROUPS,
-} from '@/data/portfolioData';
+} from '../../data/portfolioData';
 
 const EASE_OUT = [0.16, 1, 0.3, 1];
 

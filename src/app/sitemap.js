@@ -1,4 +1,4 @@
-import { PROJECTS } from '@/data/portfolioData';
+import { PROJECTS } from '../data/portfolioData';
 
 export default function sitemap() {
   const baseUrl =
