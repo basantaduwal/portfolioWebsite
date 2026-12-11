@@ -1,8 +1,12 @@
 'use client';
 
-import { motion, useInView, useScroll, useTransform } from 'motion/react';
-import { useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useInView } from 'motion/react';
+import { useEffect, useRef } from 'react';
 import { TypedHeading } from '../ui/TypedHeading';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const ROW_ONE = [
   {
@@ -160,14 +164,76 @@ function TechCard({ item }) {
 
 export function TechEcosystemSection() {
   const sectionRef = useRef(null);
+  const headerRef = useRef(null);
+  const rowOneRef = useRef(null);
+  const rowTwoRef = useRef(null);
   const inView = useInView(sectionRef, { margin: '120px 0px' });
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start end', 'end start'],
-  });
 
-  const rowOneDrift = useTransform(scrollYProgress, [0, 1], [36, -54]);
-  const rowTwoDrift = useTransform(scrollYProgress, [0, 1], [-54, 36]);
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (prefersReducedMotion || !sectionRef.current) return;
+
+    let resetTimer = null;
+    const ctx = gsap.context(() => {
+      if (headerRef.current) {
+        gsap.fromTo(
+          headerRef.current,
+          { opacity: 0, y: 42, scale: 0.96 },
+          {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 92%',
+              end: 'top 56%',
+              scrub: true,
+            },
+          }
+        );
+      }
+
+      const skewOne = gsap.quickTo(rowOneRef.current, 'skewX', {
+        duration: 0.45,
+        ease: 'power3.out',
+      });
+      const skewTwo = gsap.quickTo(rowTwoRef.current, 'skewX', {
+        duration: 0.45,
+        ease: 'power3.out',
+      });
+      const clampSkew = gsap.utils.clamp(-6, 6);
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: true,
+          onUpdate: (self) => {
+            const tilt = clampSkew(self.getVelocity() / -360);
+            skewOne(tilt);
+            skewTwo(-tilt);
+            if (resetTimer) window.clearTimeout(resetTimer);
+            resetTimer = window.setTimeout(() => {
+              skewOne(0);
+              skewTwo(0);
+            }, 110);
+          },
+        },
+      });
+
+      tl.fromTo(rowOneRef.current, { x: 150 }, { x: -170, ease: 'none' }, 0)
+        .fromTo(rowTwoRef.current, { x: -170 }, { x: 150, ease: 'none' }, 0);
+    }, sectionRef);
+
+    return () => {
+      if (resetTimer) window.clearTimeout(resetTimer);
+      ctx.revert();
+    };
+  }, []);
 
   return (
     <section
@@ -175,13 +241,7 @@ export function TechEcosystemSection() {
       aria-label="Technologies and Ecosystem"
       className="relative w-full py-20 sm:py-24 overflow-hidden"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.35 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="text-center px-5 mb-12"
-      >
+      <div ref={headerRef} className="text-center px-5 mb-12 will-change-transform">
         <p className="font-mono text-[11px] sm:text-[12px] tracking-[0.22em] uppercase text-[#F2B705] mb-3">
           Technologies &amp; Ecosystem
         </p>
@@ -192,7 +252,7 @@ export function TechEcosystemSection() {
           speed={38}
           className="font-heading font-semibold text-[clamp(1.85rem,3.6vw,2.75rem)] leading-[1.1] tracking-[-0.025em] text-white text-balance"
         />
-      </motion.div>
+      </div>
 
       {/* Dual counter-scrolling marquee tracks with compositor-friendly edge fades (paused offscreen) */}
       <div className="relative space-y-4">
@@ -205,7 +265,7 @@ export function TechEcosystemSection() {
           className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-28 bg-gradient-to-l from-[#050505] to-transparent"
         />
 
-        <motion.div style={{ x: rowOneDrift }} className="group will-change-transform">
+        <div ref={rowOneRef} className="group will-change-transform">
           <div
             className={`flex w-max animate-[marquee_38s_linear_infinite] will-change-transform group-hover:[animation-play-state:paused] ${
               inView ? '' : '[animation-play-state:paused]'
@@ -219,9 +279,9 @@ export function TechEcosystemSection() {
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div style={{ x: rowTwoDrift }} className="group will-change-transform">
+        <div ref={rowTwoRef} className="group will-change-transform">
           <div
             className={`flex w-max animate-[marquee-reverse_42s_linear_infinite] will-change-transform group-hover:[animation-play-state:paused] ${
               inView ? '' : '[animation-play-state:paused]'
@@ -235,7 +295,7 @@ export function TechEcosystemSection() {
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
       </div>
     </section>
   );

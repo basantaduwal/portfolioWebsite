@@ -1,17 +1,15 @@
 'use client';
 
-import {
-  AnimatePresence,
-  motion,
-  useMotionValue,
-  useScroll,
-  useTransform,
-} from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, motion, useMotionValue } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ProjectVisual } from '../ui/ProjectVisual';
 import { TypedHeading } from '../ui/TypedHeading';
 import { PROJECTS } from '../../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const FILTERS = ['All', 'Full-Stack', 'Frontend'];
 const EASE_OUT = [0.16, 1, 0.3, 1];
@@ -26,27 +24,9 @@ function StackingProjectCard({
   project,
   index,
   totalVisible,
-  stackProgress,
   onSelect,
 }) {
-  // Scale down & darken behind an internal scrim only AFTER the next card climbs over this one
   const isLast = index === totalVisible - 1;
-  const segments = Math.max(1, totalVisible - 1);
-  const stepStart = isLast ? 0 : index / segments;
-  const stepEnd = isLast ? 1 : (index + 1) / segments;
-
-  const targetScale = isLast ? 1 : 1 - (totalVisible - 1 - index) * 0.032;
-  const cardScale = useTransform(
-    stackProgress,
-    [stepStart, stepEnd],
-    [1, targetScale]
-  );
-  const coveredScrimOpacity = useTransform(
-    stackProgress,
-    [stepStart, stepEnd],
-    [0, isLast ? 0 : 0.45]
-  );
-
   const mouseX = useMotionValue(-300);
   const mouseY = useMotionValue(-300);
 
@@ -61,6 +41,7 @@ function StackingProjectCard({
 
   return (
     <motion.div
+      data-stack-item
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
@@ -71,19 +52,23 @@ function StackingProjectCard({
       }}
       className="md:sticky"
     >
-      <motion.article
-        style={{
-          scale: cardScale,
-          transformOrigin: 'top center',
-        }}
+      <div
+        data-stack-enter
+        style={{ transformOrigin: 'center bottom' }}
+        className="will-change-transform"
+      >
+      <article
+        data-stack-card
+        style={{ transformOrigin: 'top center' }}
         onMouseMove={handleMouseMove}
         className={`group relative overflow-hidden rounded-[28px] border ${surfaceClass} shadow-[0_-18px_40px_-10px_rgba(0,0,0,0.92),inset_0_1px_0_0_rgba(255,255,255,0.08)] px-7 pt-6 pb-7 sm:px-10 sm:pt-7 sm:pb-10 lg:px-12 lg:pt-8 lg:pb-11 transition-colors duration-200 hover:border-white/30 will-change-transform [contain:layout_paint]`}
       >
         {/* Solid internal shadow scrim that dims covered cards without making the card itself transparent */}
         {!isLast && (
-          <motion.div
+          <div
+            data-stack-scrim
             aria-hidden="true"
-            style={{ opacity: coveredScrimOpacity }}
+            style={{ opacity: 0 }}
             className="pointer-events-none absolute inset-0 z-20 bg-[#050505] will-change-[opacity]"
           />
         )}
@@ -111,8 +96,9 @@ function StackingProjectCard({
           </div>
 
           <span
+            data-card-index
             aria-hidden="true"
-            className="shrink-0 font-heading font-semibold text-[24px] sm:text-[30px] lg:text-[34px] leading-none tabular-nums text-white/25 group-hover:text-[#F2B705]/70 transition-colors duration-300"
+            className="shrink-0 font-heading font-semibold text-[24px] sm:text-[30px] lg:text-[34px] leading-none tabular-nums text-white/25 group-hover:text-[#F2B705]/70 transition-colors duration-300 will-change-transform"
           >
             {project.index}
           </span>
@@ -122,24 +108,36 @@ function StackingProjectCard({
           {/* Left column: Typography, summary, and actions */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
             <div>
-              <h3 className="font-heading font-semibold text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.08] tracking-[-0.025em] text-white text-balance">
+              <h3
+                data-card-copy
+                className="font-heading font-semibold text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.08] tracking-[-0.025em] text-white text-balance will-change-transform"
+              >
                 {project.title}
               </h3>
 
-              <p className="text-[15px] font-medium text-[#F2B705] mt-2">
+              <p
+                data-card-copy
+                className="text-[15px] font-medium text-[#F2B705] mt-2 will-change-transform"
+              >
                 {project.subtitle}
               </p>
 
-              <p className="text-[15px] sm:text-[16px] leading-[1.68] text-white/75 mt-4">
+              <p
+                data-card-copy
+                className="text-[15px] sm:text-[16px] leading-[1.68] text-white/75 mt-4 will-change-transform"
+              >
                 {project.summary}
               </p>
 
-              <p className="font-mono text-[12px] text-white/45 mt-5 leading-relaxed">
+              <p
+                data-card-copy
+                className="font-mono text-[12px] text-white/45 mt-5 leading-relaxed will-change-transform"
+              >
                 {(project.stack || []).join(' · ')}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
+            <div data-card-copy className="flex flex-wrap items-center gap-4 pt-2 will-change-transform">
               <Link
                 href={`/projects/${project.id}`}
                 className="inline-flex items-center justify-center gap-2 bg-[#F2B705] text-[#050505] rounded-full text-[14px] font-semibold px-5 py-2.5 hover:bg-[#f7c83b] transition-colors whitespace-nowrap shrink-0"
@@ -173,7 +171,8 @@ function StackingProjectCard({
             <ProjectVisual project={project} />
           </div>
         </div>
-      </motion.article>
+      </article>
+      </div>
     </motion.div>
   );
 }
@@ -183,23 +182,144 @@ export function ProjectsSection() {
   const [selectedProject, setSelectedProject] = useState(null);
 
   const sectionHeaderRef = useRef(null);
+  const hairlineRef = useRef(null);
   const stackContainerRef = useRef(null);
-
-  const { scrollYProgress: headerProgress } = useScroll({
-    target: sectionHeaderRef,
-    offset: ['start 90%', 'start 55%'],
-  });
-  const lineScale = useTransform(headerProgress, [0, 0.7], [0, 1]);
-
-  const { scrollYProgress: stackProgress } = useScroll({
-    target: stackContainerRef,
-    offset: ['start start', 'end end'],
-  });
 
   const visibleProjects =
     filter === 'All'
       ? PROJECTS
       : PROJECTS.filter((project) => project.category === filter);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      if (hairlineRef.current && sectionHeaderRef.current) {
+        gsap.fromTo(
+          hairlineRef.current,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionHeaderRef.current,
+              start: 'top 92%',
+              end: 'top 52%',
+              scrub: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          sectionHeaderRef.current,
+          { y: 40, opacity: 0.1 },
+          {
+            y: 0,
+            opacity: 1,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: sectionHeaderRef.current,
+              start: 'top 92%',
+              end: 'top 58%',
+              scrub: true,
+            },
+          }
+        );
+      }
+
+      const container = stackContainerRef.current;
+      if (!container) return;
+
+      const items = gsap.utils.toArray('[data-stack-item]', container);
+      items.forEach((item, idx) => {
+        const enterWrap = item.querySelector('[data-stack-enter]');
+        const card = item.querySelector('[data-stack-card]');
+        const scrim = item.querySelector('[data-stack-scrim]');
+        const indexNum = item.querySelector('[data-card-index]');
+        const copyNodes = item.querySelectorAll('[data-card-copy]');
+        if (!card) return;
+
+        // Scrubbed rise + scale settle as each card enters the viewport (separate wrapper prevents exit conflict)
+        if (enterWrap) {
+          gsap.fromTo(
+            enterWrap,
+            { y: 68, scale: 0.93 },
+            {
+              y: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: item,
+                start: 'top 98%',
+                end: 'top 58%',
+                scrub: true,
+              },
+            }
+          );
+        }
+
+        // Crisp staggered beat for title, subtitle, summary, stack, and buttons
+        if (copyNodes.length > 0) {
+          gsap.fromTo(
+            copyNodes,
+            { y: 24, opacity: 0 },
+            {
+              y: 0,
+              opacity: 1,
+              duration: 0.65,
+              stagger: 0.06,
+              ease: 'power3.out',
+              scrollTrigger: {
+                trigger: item,
+                start: 'top 84%',
+                toggleActions: 'play none none none',
+              },
+            }
+          );
+        }
+
+        gsap.set(card, { scale: 1, y: 0 });
+        if (scrim) gsap.set(scrim, { opacity: 0 });
+
+        const nextItem = items[idx + 1];
+        if (!nextItem) return;
+
+        const depth = items.length - 1 - idx;
+        const targetScale = 1 - depth * 0.065;
+        const targetLift = -16 * depth;
+        const nextStickyTop = 92 + (idx + 1) * 24;
+
+        const tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: nextItem,
+            start: 'top 94%',
+            end: `top ${nextStickyTop}px`,
+            scrub: true,
+          },
+        });
+
+        tl.to(card, { scale: targetScale, y: targetLift, ease: 'none' }, 0);
+        if (indexNum) {
+          tl.to(indexNum, { y: -8, scale: 0.88, ease: 'none' }, 0);
+        }
+        if (scrim) {
+          tl.to(scrim, { opacity: 0.62, ease: 'none' }, 0);
+        }
+      });
+    });
+
+    const refreshId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+
+    return () => {
+      window.cancelAnimationFrame(refreshId);
+      ctx.revert();
+    };
+  }, [filter]);
 
   useEffect(() => {
     if (!selectedProject) return;
@@ -219,10 +339,11 @@ export function ProjectsSection() {
         className="relative w-full max-w-[1200px] mx-auto px-5 sm:px-8 md:px-10 py-20 sm:py-28"
       >
         {/* Scroll-drawn architectural hairline */}
-        <motion.div
+        <div
+          ref={hairlineRef}
           aria-hidden="true"
-          style={{ scaleX: lineScale }}
-          className="absolute top-0 left-5 right-5 sm:left-8 sm:right-8 md:left-10 md:right-10 h-px bg-white/[0.12] origin-left"
+          style={{ transform: 'scaleX(0)' }}
+          className="absolute top-0 left-5 right-5 sm:left-8 sm:right-8 md:left-10 md:right-10 h-px bg-gradient-to-r from-[#F2B705]/70 via-white/25 to-white/[0.08] origin-left will-change-transform"
         />
 
         <div
@@ -285,7 +406,6 @@ export function ProjectsSection() {
                 project={project}
                 index={index}
                 totalVisible={visibleProjects.length}
-                stackProgress={stackProgress}
                 onSelect={setSelectedProject}
               />
             ))}
@@ -308,6 +428,7 @@ export function ProjectsSection() {
             onClick={() => setSelectedProject(null)}
           >
             <motion.div
+              data-lenis-prevent
               initial={{ opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 10 }}

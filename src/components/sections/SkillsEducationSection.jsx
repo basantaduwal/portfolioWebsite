@@ -1,20 +1,20 @@
 'use client';
 
-import {
-  AnimatePresence,
-  motion,
-  useScroll,
-  useTransform,
-} from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { TypedHeading } from '../ui/TypedHeading';
+
 import {
   EDUCATION,
   PROFILE,
   PROJECTS,
   SKILL_GROUPS,
 } from '../../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const EASE_OUT = [0.16, 1, 0.3, 1];
 
@@ -23,37 +23,145 @@ export function SkillsEducationSection() {
   const [activeSkill, setActiveSkill] = useState(null);
 
   const skillsRef = useRef(null);
-  const { scrollYProgress: skillsProgress } = useScroll({
-    target: skillsRef,
-    offset: ['start 88%', 'center 52%'],
-  });
-  const skillsLineScale = useTransform(skillsProgress, [0, 0.45], [0, 1]);
-  const spineScaleY = useTransform(skillsProgress, [0.15, 1], [0, 1]);
-  const row0X = useTransform(skillsProgress, [0.1, 0.6], [-24, 0]);
-  const row1X = useTransform(skillsProgress, [0.22, 0.75], [-24, 0]);
-  const row2X = useTransform(skillsProgress, [0.35, 0.9], [-24, 0]);
-  const row0Opacity = useTransform(skillsProgress, [0.1, 0.5], [0, 1]);
-  const row1Opacity = useTransform(skillsProgress, [0.22, 0.65], [0, 1]);
-  const row2Opacity = useTransform(skillsProgress, [0.35, 0.8], [0, 1]);
-
-  const rowAnimations = [
-    { x: row0X, opacity: row0Opacity },
-    { x: row1X, opacity: row1Opacity },
-    { x: row2X, opacity: row2Opacity },
-  ];
-
+  const skillsIntroRef = useRef(null);
+  const skillsLineRef = useRef(null);
+  const spineRef = useRef(null);
   const educationRef = useRef(null);
-  const { scrollYProgress: eduProgress } = useScroll({
-    target: educationRef,
-    offset: ['start 90%', 'center 58%'],
-  });
+  const eduHeaderRef = useRef(null);
+  const eduLineRef = useRef(null);
+  const cvStripRef = useRef(null);
 
-  const eduLineScale = useTransform(eduProgress, [0, 0.45], [0, 1]);
-  const leftCardX = useTransform(eduProgress, [0.15, 0.85], [-28, 0]);
-  const rightCardX = useTransform(eduProgress, [0.15, 0.85], [28, 0]);
-  const leftRotateY = useTransform(eduProgress, [0.15, 0.85], [5, 0]);
-  const rightRotateY = useTransform(eduProgress, [0.15, 0.85], [-5, 0]);
-  const cardsOpacity = useTransform(eduProgress, [0.15, 0.6], [0.2, 1]);
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (prefersReducedMotion) return;
+
+    const ctx = gsap.context(() => {
+      if (skillsRef.current) {
+        const skillsTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: skillsRef.current,
+            start: 'top 90%',
+            end: 'center 46%',
+            scrub: true,
+          },
+        });
+
+        skillsTl.fromTo(
+          skillsLineRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, ease: 'none', duration: 0.45 },
+          0
+        );
+
+        if (skillsIntroRef.current) {
+          skillsTl.fromTo(
+            skillsIntroRef.current,
+            { y: 48, opacity: 0.1 },
+            { y: 0, opacity: 1, ease: 'none', duration: 0.5 },
+            0
+          );
+        }
+
+        skillsTl.fromTo(
+          spineRef.current,
+          { scaleY: 0 },
+          { scaleY: 1, ease: 'none', duration: 0.88 },
+          0.12
+        );
+
+        const rows = gsap.utils.toArray('[data-skill-row]', skillsRef.current);
+        rows.forEach((row, idx) => {
+          skillsTl.fromTo(
+            row,
+            { x: -58, scale: 0.96, opacity: 0 },
+            { x: 0, scale: 1, opacity: 1, ease: 'none', duration: 0.44 },
+            0.12 + idx * 0.18
+          );
+        });
+      }
+
+      if (educationRef.current) {
+        const eduTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: educationRef.current,
+            start: 'top 92%',
+            end: 'center 52%',
+            scrub: true,
+          },
+        });
+
+        eduTl.fromTo(
+          eduLineRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, ease: 'none', duration: 0.4 },
+          0
+        );
+
+        if (eduHeaderRef.current) {
+          eduTl.fromTo(
+            eduHeaderRef.current,
+            { y: 40, opacity: 0.1 },
+            { y: 0, opacity: 1, ease: 'none', duration: 0.4 },
+            0
+          );
+        }
+
+        const cards = gsap.utils.toArray('[data-edu-card]', educationRef.current);
+        cards.forEach((card, idx) => {
+          const isLeft = idx === 0;
+          eduTl.fromTo(
+            card,
+            {
+              x: isLeft ? -88 : 88,
+              y: 48,
+              rotateY: isLeft ? 16 : -16,
+              rotateZ: isLeft ? -1.8 : 1.8,
+              scale: 0.91,
+              opacity: 0.08,
+            },
+            {
+              x: 0,
+              y: 0,
+              rotateY: 0,
+              rotateZ: 0,
+              scale: 1,
+              opacity: 1,
+              ease: 'none',
+              duration: 0.78,
+            },
+            0.14
+          );
+        });
+
+        if (cvStripRef.current) {
+          gsap.fromTo(
+            cvStripRef.current,
+            {
+              clipPath: 'inset(100% 0% 0% 0% round 16px)',
+              y: 44,
+              opacity: 0.25,
+            },
+            {
+              clipPath: 'inset(0% 0% 0% 0% round 16px)',
+              y: 0,
+              opacity: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: cvStripRef.current,
+                start: 'top 96%',
+                end: 'top 68%',
+                scrub: true,
+              },
+            }
+          );
+        }
+      }
+    });
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     if (!cvModalOpen) return;
@@ -79,19 +187,16 @@ export function SkillsEducationSection() {
         className="relative w-full max-w-[1200px] mx-auto px-5 sm:px-8 md:px-10 py-20 sm:py-24"
       >
         {/* Scroll-drawn architectural hairline */}
-        <motion.div
+        <div
+          ref={skillsLineRef}
           aria-hidden="true"
-          style={{ scaleX: skillsLineScale }}
-          className="absolute top-0 left-5 right-5 sm:left-8 sm:right-8 md:left-10 md:right-10 h-px bg-white/[0.12] origin-left"
+          className="absolute top-0 left-5 right-5 sm:left-8 sm:right-8 md:left-10 md:right-10 h-px bg-gradient-to-r from-[#F2B705]/70 via-white/25 to-white/[0.08] origin-left will-change-transform"
         />
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.25 }}
-            transition={{ duration: 0.55, ease: EASE_OUT }}
-            className="lg:col-span-5"
+          <div
+            ref={skillsIntroRef}
+            className="lg:col-span-5 lg:sticky lg:top-28 self-start will-change-transform"
           >
             <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/50 mb-2.5">
               <span className="text-[#F2B705]">02.</span> Profile &amp; Skills
@@ -125,22 +230,22 @@ export function SkillsEducationSection() {
                 {PROFILE.linkedinDisplay} ↗
               </a>
             </div>
-          </motion.div>
+          </div>
 
           <div className="lg:col-span-7 self-start">
-            <div className="relative pl-5 sm:pl-6 divide-y divide-white/[0.08] border-y border-white/[0.08]">
+            <div className="relative pl-5 sm:pl-6 divide-y divide-white/[0.08] border-y border-white/[0.08] overflow-hidden">
               {/* Scroll-drawn vertical gold spine */}
-              <motion.div
+              <div
+                ref={spineRef}
                 aria-hidden="true"
-                style={{ scaleY: spineScaleY }}
-                className="absolute left-0 top-0 bottom-0 w-px bg-gradient-to-b from-[#F2B705] via-[#F2B705]/60 to-transparent origin-top"
+                className="absolute left-0 top-0 bottom-0 w-[2px] bg-gradient-to-b from-[#F2B705] via-[#F2B705]/75 to-transparent origin-top will-change-transform"
               />
 
-              {SKILL_GROUPS.map((group, idx) => (
-                <motion.div
+              {SKILL_GROUPS.map((group) => (
+                <div
                   key={group.category}
-                  style={rowAnimations[idx]}
-                  className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline group"
+                  data-skill-row
+                  className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline group will-change-transform"
                 >
                   <h3 className="sm:col-span-4 font-mono text-[12px] uppercase tracking-[0.1em] text-white/45 transition-colors duration-200 group-hover:text-[#F2B705]">
                     {group.category}
@@ -173,7 +278,7 @@ export function SkillsEducationSection() {
                       );
                     })}
                   </div>
-                </motion.div>
+                </div>
               ))}
             </div>
 
@@ -222,22 +327,16 @@ export function SkillsEducationSection() {
       <section
         ref={educationRef}
         id="education"
-        className="relative w-full max-w-[1200px] mx-auto px-5 sm:px-8 md:px-10 py-20 sm:py-24"
+        className="relative w-full max-w-[1200px] mx-auto px-5 sm:px-8 md:px-10 py-20 sm:py-24 overflow-x-clip"
       >
         {/* Scroll-drawn architectural hairline */}
-        <motion.div
+        <div
+          ref={eduLineRef}
           aria-hidden="true"
-          style={{ scaleX: eduLineScale }}
-          className="absolute top-0 left-5 right-5 sm:left-8 sm:right-8 md:left-10 md:right-10 h-px bg-white/[0.12] origin-left"
+          className="absolute top-0 left-5 right-5 sm:left-8 sm:right-8 md:left-10 md:right-10 h-px bg-gradient-to-r from-[#F2B705]/70 via-white/25 to-white/[0.08] origin-left will-change-transform"
         />
 
-        <motion.div
-          initial={{ opacity: 0, y: 18 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.25 }}
-          transition={{ duration: 0.55, ease: EASE_OUT }}
-          className="mb-10"
-        >
+        <div ref={eduHeaderRef} className="mb-10 will-change-transform">
           <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/50 mb-2.5">
             <span className="text-[#F2B705]">03.</span> Education &amp; Curriculum Vitae
           </p>
@@ -248,49 +347,38 @@ export function SkillsEducationSection() {
             speed={42}
             className="font-heading font-semibold text-[clamp(1.95rem,3.4vw,2.75rem)] leading-[1.08] tracking-[-0.025em] text-white text-balance"
           />
-        </motion.div>
-
-        <div
-          style={{ perspective: '1000px' }}
-          className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"
-        >
-          {EDUCATION.map((item, idx) => {
-            const isLeft = idx === 0;
-            return (
-              <motion.div
-                key={item.degree}
-                style={{
-                  x: isLeft ? leftCardX : rightCardX,
-                  rotateY: isLeft ? leftRotateY : rightRotateY,
-                  opacity: cardsOpacity,
-                  transformStyle: 'preserve-3d',
-                }}
-                whileHover={{ y: -3 }}
-                className="rounded-2xl border border-white/[0.09] bg-[#0B0B0D] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-colors duration-200 hover:border-white/25"
-              >
-                <div>
-                  <p className="font-mono text-[12px] tracking-[0.08em] text-[#F2B705] tabular-nums mb-2.5">
-                    {item.period}
-                  </p>
-                  <h3 className="font-heading font-semibold text-[22px] sm:text-[25px] tracking-[-0.015em] text-white leading-snug">
-                    {item.degree}
-                  </h3>
-                </div>
-                <p className="text-[15px] text-white/70 leading-relaxed">
-                  {item.institution}
-                </p>
-              </motion.div>
-            );
-          })}
         </div>
 
-        {/* Embedded CV action strip */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.55, delay: 0.1, ease: EASE_OUT }}
-          className="rounded-2xl border border-white/[0.09] bg-[#0B0B0D] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5"
+        <div
+          style={{ perspective: '1200px' }}
+          className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8"
+        >
+          {EDUCATION.map((item) => (
+            <div
+              key={item.degree}
+              data-edu-card
+              style={{ transformStyle: 'preserve-3d' }}
+              className="rounded-2xl border border-white/[0.09] bg-[#0B0B0D] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 flex flex-col justify-between gap-4 transition-colors duration-200 hover:border-white/25 will-change-transform"
+            >
+              <div>
+                <p className="font-mono text-[12px] tracking-[0.08em] text-[#F2B705] tabular-nums mb-2.5">
+                  {item.period}
+                </p>
+                <h3 className="font-heading font-semibold text-[22px] sm:text-[25px] tracking-[-0.015em] text-white leading-snug">
+                  {item.degree}
+                </h3>
+              </div>
+              <p className="text-[15px] text-white/70 leading-relaxed">
+                {item.institution}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        {/* Embedded CV action strip with scrubbed curtain reveal */}
+        <div
+          ref={cvStripRef}
+          className="rounded-2xl border border-white/[0.09] bg-[#0B0B0D] shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 will-change-transform"
         >
           <div>
             <h3 className="font-heading font-semibold text-[21px] tracking-[-0.015em] text-white">
@@ -323,7 +411,7 @@ export function SkillsEducationSection() {
               Download PDF
             </motion.a>
           </div>
-        </motion.div>
+        </div>
       </section>
 
       {/* In-page CV Preview Modal */}
@@ -341,6 +429,7 @@ export function SkillsEducationSection() {
             onClick={() => setCvModalOpen(false)}
           >
             <motion.div
+              data-lenis-prevent
               initial={{ opacity: 0, scale: 0.96, y: 14 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 10 }}

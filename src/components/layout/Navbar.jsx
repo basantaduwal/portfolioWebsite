@@ -1,10 +1,15 @@
 'use client';
 
-import { AnimatePresence, motion, useScroll } from 'motion/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { AnimatePresence, motion } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useSmoothScroll } from '../common/SmoothScrollProvider';
 import { PROFILE } from '../../data/portfolioData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const NAV_LINKS = [
   { id: 'work', label: 'Work', href: '/#work' },
@@ -16,11 +21,27 @@ const NAV_LINKS = [
 export function Navbar() {
   const pathname = usePathname();
   const isHome = pathname === '/';
+  const { scrollTo } = useSmoothScroll();
+  const progressBarRef = useRef(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
 
-  const { scrollYProgress: scaleX } = useScroll();
+  useEffect(() => {
+    const bar = progressBarRef.current;
+    if (!bar) return;
+
+    const trigger = ScrollTrigger.create({
+      start: 0,
+      end: 'max',
+      onUpdate: (self) => {
+        gsap.set(bar, { scaleX: self.progress });
+      },
+    });
+
+    gsap.set(bar, { scaleX: trigger.progress || 0 });
+    return () => trigger.kill();
+  }, [pathname]);
 
   useEffect(() => {
     const sectionIds = ['work', 'skills', 'education', 'contact'];
@@ -95,15 +116,11 @@ export function Navbar() {
     event.preventDefault();
     if (id === 'top') {
       setActiveSection('');
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      scrollTo(0);
       return;
     }
-    const target = document.getElementById(id);
-    if (!target) return;
     setActiveSection(id);
-    const navOffset = 72;
-    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navOffset);
-    window.scrollTo({ top, behavior: 'smooth' });
+    scrollTo(`#${id}`, { offset: -72 });
   };
 
   return (
@@ -194,11 +211,12 @@ export function Navbar() {
           />
         </button>
 
-        {/* Scroll progress hairline */}
-        <motion.div
+        {/* Scroll progress hairline synced with Lenis + GSAP ScrollTrigger */}
+        <div
+          ref={progressBarRef}
           aria-hidden="true"
-          style={{ scaleX }}
-          className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#F2B705] origin-left pointer-events-none"
+          style={{ transform: 'scaleX(0)' }}
+          className="absolute bottom-0 left-0 right-0 h-[1.5px] bg-[#F2B705] origin-left pointer-events-none will-change-transform"
         />
       </motion.header>
 

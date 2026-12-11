@@ -4,6 +4,7 @@ export const PROFILE = {
   location: 'Kamalbinayak, Bhaktapur',
   email: 'basantaduwal10@gmail.com',
   phone: '+977 9767234983',
+  whatsappUrl: 'https://wa.me/9779767234983',
   githubUrl: 'https://github.com/basantaduwal',
   githubDisplay: 'github.com/basantaduwal',
   linkedinUrl: 'https://www.linkedin.com/in/basantaduwal',

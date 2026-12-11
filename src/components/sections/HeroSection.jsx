@@ -1,11 +1,16 @@
 'use client';
 
-import { motion, useScroll, useTransform } from 'motion/react';
-import { useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { useSmoothScroll } from '../common/SmoothScrollProvider';
 import { BackgroundVideo } from '../ui/BackgroundVideo';
 import { TypedHeading } from '../ui/TypedHeading';
 import { PROFILE } from '../../data/portfolioData';
 import { useTypewriter } from '../../hooks/useTypewriter';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const HERO_BIO =
   'Building responsive full-stack web applications with React, Next.js, Node.js, and Express.';
@@ -14,19 +19,89 @@ const EASE_OUT = [0.16, 1, 0.3, 1];
 
 export function HeroSection() {
   const sectionRef = useRef(null);
+  const videoWrapRef = useRef(null);
+  const spotlightRef = useRef(null);
+  const copyWrapRef = useRef(null);
+  const scrollCueRef = useRef(null);
+  const scrollArrowRef = useRef(null);
+  const { scrollTo } = useSmoothScroll();
   const { displayed, done } = useTypewriter(HERO_BIO, 24, 520);
   const [copied, setCopied] = useState(false);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
-  });
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+    if (prefersReducedMotion || !sectionRef.current) return;
 
-  const videoScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
-  const videoY = useTransform(scrollYProgress, [0, 1], [0, 56]);
-  const videoOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 0.45, 0.15]);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, -32]);
-  const copyOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+    const ctx = gsap.context(() => {
+      if (scrollArrowRef.current) {
+        gsap.to(scrollArrowRef.current, {
+          y: 5,
+          duration: 1.15,
+          repeat: -1,
+          yoyo: true,
+          ease: 'sine.inOut',
+        });
+      }
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      });
+
+      tl.to(
+        videoWrapRef.current,
+        {
+          scale: 1.18,
+          y: 140,
+          opacity: 0.08,
+          ease: 'none',
+          duration: 1,
+        },
+        0
+      )
+        .to(
+          spotlightRef.current,
+          {
+            x: -64,
+            y: -90,
+            scale: 1.38,
+            opacity: 0,
+            ease: 'none',
+            duration: 0.9,
+          },
+          0
+        )
+        .to(
+          copyWrapRef.current,
+          {
+            y: -115,
+            scale: 0.94,
+            opacity: 0,
+            ease: 'none',
+            duration: 0.68,
+          },
+          0
+        )
+        .to(
+          scrollCueRef.current,
+          {
+            y: 28,
+            opacity: 0,
+            ease: 'none',
+            duration: 0.22,
+          },
+          0
+        );
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const handleCopyEmail = async () => {
     try {
@@ -45,17 +120,18 @@ export function HeroSection() {
       className="relative z-10 min-h-screen w-full overflow-hidden flex items-center bg-black"
     >
       {/* Full-bleed mouse-scrubbed hero portrait */}
-      <motion.div
-        style={{ scale: videoScale, y: videoY, opacity: videoOpacity }}
+      <div
+        ref={videoWrapRef}
         className="absolute inset-0 pointer-events-none will-change-transform"
       >
         <BackgroundVideo />
-      </motion.div>
+      </div>
 
       {/* Subtle warm gold spotlight behind portrait (radial gradient instead of expensive Gaussian blur) */}
       <div
+        ref={spotlightRef}
         aria-hidden="true"
-        className="pointer-events-none absolute right-0 top-[14%] w-[640px] h-[640px] rounded-full bg-[radial-gradient(circle,rgba(242,183,5,0.09)_0%,rgba(242,183,5,0.025)_42%,transparent_72%)]"
+        className="pointer-events-none absolute right-0 top-[14%] w-[640px] h-[640px] rounded-full will-change-transform bg-[radial-gradient(circle,rgba(242,183,5,0.09)_0%,rgba(242,183,5,0.025)_42%,transparent_72%)]"
       />
 
       {/* Left contrast scrim for crisp legibility */}
@@ -65,8 +141,8 @@ export function HeroSection() {
       />
 
       <div className="relative z-10 w-full px-5 sm:px-8 md:px-12 pt-28 pb-24">
-        <motion.div
-          style={{ y: copyY, opacity: copyOpacity }}
+        <div
+          ref={copyWrapRef}
           className="max-w-2xl will-change-transform"
         >
           <motion.p
@@ -127,7 +203,7 @@ export function HeroSection() {
                 href="#work"
                 onClick={(event) => {
                   event.preventDefault();
-                  document.getElementById('work')?.scrollIntoView({ behavior: 'smooth' });
+                  scrollTo('#work', { offset: -72 });
                 }}
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
@@ -180,23 +256,30 @@ export function HeroSection() {
               )}
             </motion.button>
           </motion.div>
-        </motion.div>
+        </div>
       </div>
 
       {/* Bottom-left subtle scroll hint aligned with hero typography */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.85, duration: 0.6 }}
-        className="pointer-events-none absolute inset-x-0 bottom-7 z-10"
+      <div
+        ref={scrollCueRef}
+        className="pointer-events-none absolute inset-x-0 bottom-7 z-10 will-change-transform"
       >
-        <div className="w-full px-5 sm:px-8 md:px-12 font-mono text-[11px] uppercase tracking-[0.16em] text-white/45 flex items-center gap-2">
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ delay: 0.85, duration: 0.6 }}
+          className="w-full px-5 sm:px-8 md:px-12 font-mono text-[11px] uppercase tracking-[0.16em] text-white/45 flex items-center gap-2"
+        >
           <span>Scroll to explore</span>
-          <span aria-hidden="true" className="text-[#F2B705]">
+          <span
+            ref={scrollArrowRef}
+            aria-hidden="true"
+            className="inline-block text-[#F2B705] will-change-transform"
+          >
             ↓
           </span>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </section>
   );
 }

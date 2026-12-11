@@ -4,6 +4,7 @@ import {
   Plus_Jakarta_Sans,
 } from 'next/font/google';
 import { MotionProvider } from '../components/common/MotionProvider';
+import { SmoothScrollProvider } from '../components/common/SmoothScrollProvider';
 import { PROFILE } from '../data/portfolioData';
 import './globals.css';
 
@@ -92,7 +93,9 @@ export default function RootLayout({ children }) {
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personSchema) }}
         />
-        <MotionProvider>{children}</MotionProvider>
+        <MotionProvider>
+          <SmoothScrollProvider>{children}</SmoothScrollProvider>
+        </MotionProvider>
       </body>
     </html>
   );

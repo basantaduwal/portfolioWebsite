@@ -1,8 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useSmoothScroll } from './SmoothScrollProvider';
 
 export function ScrollReset() {
+  const { scrollTo } = useSmoothScroll();
+
   useEffect(() => {
     if ('scrollRestoration' in window.history) {
       window.history.scrollRestoration = 'manual';
@@ -23,10 +26,6 @@ export function ScrollReset() {
       );
     }
 
-    const root = document.documentElement;
-    const prevBehavior = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-
     let userInteracted = false;
     const markUserInteracted = () => {
       userInteracted = true;
@@ -39,17 +38,14 @@ export function ScrollReset() {
 
     const enforceTop = () => {
       if (!userInteracted && window.scrollY !== 0) {
-        window.scrollTo(0, 0);
+        scrollTo(0, { immediate: true });
       }
     };
 
-    window.scrollTo(0, 0);
+    scrollTo(0, { immediate: true });
     const rafId = window.requestAnimationFrame(enforceTop);
     const t1 = window.setTimeout(enforceTop, 120);
-    const t2 = window.setTimeout(() => {
-      enforceTop();
-      root.style.scrollBehavior = prevBehavior;
-    }, 450);
+    const t2 = window.setTimeout(enforceTop, 420);
 
     return () => {
       window.cancelAnimationFrame(rafId);
@@ -59,9 +55,8 @@ export function ScrollReset() {
       window.removeEventListener('touchstart', markUserInteracted);
       window.removeEventListener('pointerdown', markUserInteracted);
       window.removeEventListener('keydown', markUserInteracted);
-      root.style.scrollBehavior = prevBehavior;
     };
-  }, []);
+  }, [scrollTo]);
 
   return null;
 }
