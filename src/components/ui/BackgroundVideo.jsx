@@ -186,7 +186,7 @@ export function BackgroundVideo() {
         playsInline
         preload="auto"
         onLoadedMetadata={handleLoadedMetadata}
-        className="w-full h-full object-cover object-center origin-bottom md:scale-[0.86] md:translate-x-[18%] lg:translate-x-[20%] will-change-transform"
+        className="w-full h-full object-cover object-center origin-bottom md:scale-[0.86] md:translate-x-[23%] lg:translate-x-[26%] will-change-transform"
       />
       <div className="hidden md:block absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-black via-black/60 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent" />

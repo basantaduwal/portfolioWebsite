@@ -55,7 +55,7 @@ export function HeroSection() {
       {/* Subtle warm gold spotlight behind portrait (radial gradient instead of expensive Gaussian blur) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[4%] top-[14%] w-[640px] h-[640px] rounded-full bg-[radial-gradient(circle,rgba(242,183,5,0.09)_0%,rgba(242,183,5,0.025)_42%,transparent_72%)]"
+        className="pointer-events-none absolute right-0 top-[14%] w-[640px] h-[640px] rounded-full bg-[radial-gradient(circle,rgba(242,183,5,0.09)_0%,rgba(242,183,5,0.025)_42%,transparent_72%)]"
       />
 
       {/* Left contrast scrim for crisp legibility */}
