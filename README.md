@@ -1,40 +1,44 @@
 # Basanta Duwal — Developer Portfolio
 
-A cinematic, responsive developer portfolio built with Next.js (App Router), React, JavaScript (JSX), Tailwind CSS, and Motion. It presents Basanta Duwal's profile, skills, education, CV, and selected web development projects.
+A dark obsidian and warm gold developer portfolio built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **Lenis**, **GSAP + ScrollTrigger**, and **Motion**. It showcases Basanta Duwal's profile, interactive skills matrix, education, CV, case studies, and direct contact links.
 
-## Live Portfolio
+## Live Links
 
-- Portfolio: https://basanta-d.vercel.app/
-- GitHub: https://github.com/basantaduwal
-- LinkedIn: https://www.linkedin.com/in/basantaduwal
+- **Portfolio:** https://basanta-d.vercel.app/
+- **GitHub:** https://github.com/basantaduwal
+- **LinkedIn:** https://www.linkedin.com/in/basantaduwal
+- **WhatsApp:** https://wa.me/9779767234983
 
 ## Features
 
-- Scroll-based parallax hero with an interactive mouse-scrubbed background video
-- Animated cursor spotlight and reduced-motion support
-- Filterable project gallery for Full-Stack and Frontend work
-- Live project previews using scaled embedded deployment URLs
-- Project detail dialogs with technology stacks and key contributions
-- Skills, education, contact, and downloadable/previewable CV sections
-- Responsive navigation and layouts for mobile and desktop
-- Contact form that validates input and opens the visitor's email application
-- Copy-to-clipboard email actions
+- **Smooth Scroll & Motion Engine:** Inertial smooth scrolling powered by **Lenis**, synced directly to **GSAP's ticker and ScrollTrigger** for frame-locked scrubbing and smooth anchor navigation.
+- **Scroll-Driven Choreography:** Multi-layer hero parallax exit, scroll-velocity skew on the editorial ribbon and dual counter-scrolling tech marquee rows, sticky-stacking opaque project cards with pushback depth, a scroll-drawn vertical gold skills spine, 3D-fanning education cards, a clipped CV strip reveal, and a top scroll progress hairline.
+- **Interactive Video Scrubbing:** All-intra keyframe MP4 backdrops — a cursor-scrubbed character portrait in the hero and a lazy-preloaded, scroll-scrubbed reaching-hands finale with a warm gold glow in the contact section.
+- **Ambient Background Particles:** A lightweight single-canvas layer (`AmbientEmbers`) rendering drifting gold embers and dust motes with pre-rendered radial glow sprites, scroll parallax, gentle cursor breeze, and automatic pausing when the tab is hidden.
+- **Selected Work & Case Studies:** Filterable showcase (`All`, `Full-Stack`, `Frontend`) with live scaled deployment previews, in-page quick-view detail dialogs, and dedicated `/projects/[slug]` case study pages.
+- **Skills & CV Viewer:** Interactive skill list that highlights matching projects when clicked, paired with an in-page PDF CV preview modal and direct download link.
+- **Contact Form & Direct Channels:** Validated contact form backed by `/api/contact` (with honeypot spam check, optional Resend email delivery, and graceful `mailto:` fallback), plus copy-to-clipboard email, phone, and WhatsApp links.
+- **Typography & Accessibility:** Two-tone typewriter headings (`TypedHeading`), deterministic navbar scroll-spy with keyboard `focus-visible` styling, mobile navigation overlay, and `prefers-reduced-motion` support across scroll, video, particle, and UI animations.
+- **SEO & Metadata:** JSON-LD `Person` structured data, Open Graph image route (`opengraph-image.jsx`), `robots.js`, and `sitemap.js`.
 
 ## Tech Stack
 
-- Next.js 16 (App Router)
-- React 19 (JSX)
-- Tailwind CSS 4 (`@tailwindcss/postcss`)
-- Motion (`motion/react`)
-- `next/font/google` (`Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono`)
+| Category | Technologies |
+| --- | --- |
+| Framework | Next.js 16 (`App Router`), React 19, JavaScript (JSX) |
+| Styling | Tailwind CSS v4 (`@tailwindcss/postcss`) |
+| Scrolling & Animation | Lenis, GSAP + ScrollTrigger, Motion (`motion/react`), HTML5 Canvas |
+| Typography | `next/font/google` — `Bricolage Grotesque`, `Plus Jakarta Sans`, `JetBrains Mono` |
+| Media & Delivery | All-intra H.264 MP4 video loops, optional Resend REST API for contact emails |
+| Linting | ESLint 9 (`eslint-config-next`) |
 
 ## Selected Projects
 
-| Project | Description | Stack |
-| --- | --- | --- |
-| [Mini Daraz](https://mini-daraz-mern.vercel.app/) | Full-stack e-commerce application with persistent storage and separate user/admin workflows | React, Node.js, Express.js, MongoDB |
-| [Codelecta](https://codelecta.vercel.app/) | Responsive online learning platform with reusable components and accessible interfaces | React, JavaScript, HTML5, CSS3 |
-| [Gaming Library](https://gaminlib.vercel.app/) | Responsive game collection manager with complete CRUD workflows | React, JavaScript |
+| Project | Category | Description | Stack |
+| --- | --- | --- | --- |
+| [Mini Daraz](https://mini-daraz-mern.vercel.app/) | Full-Stack | E-commerce web application with persistent MongoDB storage, RESTful APIs, and separate user/admin workflows | React.js, Node.js, Express.js, MongoDB, REST APIs |
+| [Codelecta](https://codelecta.vercel.app/) | Frontend | Responsive online learning platform built with accessible markup and modular reusable components | React.js, JavaScript, HTML5, CSS3 |
+| [Gaming Library Management System](https://gaminlib.vercel.app/) | Frontend | Responsive personal game collection tracker with full CRUD workflows | React.js, JavaScript, HTML5, CSS3 |
 
 ## Getting Started
 
@@ -51,25 +55,26 @@ cd portfolioWebsite
 npm install
 ```
 
-### Development
+### Environment Variables (Optional)
+
+Copy `.env.example` to `.env.local` if you want to set a canonical site URL or send contact form submissions directly through Resend:
 
 ```bash
-npm run dev
+APP_URL="https://basanta-d.vercel.app"
+RESEND_API_KEY="your_resend_api_key"
+CONTACT_FROM_EMAIL="Portfolio <onboarding@resend.dev>"
 ```
 
-The development server runs at `http://localhost:3000`.
+If `RESEND_API_KEY` is omitted, the contact form automatically falls back to opening the visitor's default email client with their message prefilled.
 
-### Production Build
-
-```bash
-npm run build
-npm run start
-```
-
-### Linting
+### Scripts
 
 ```bash
-npm run lint
+npm run dev     # Start the Next.js dev server on http://localhost:3000
+npm run build   # Create a production build
+npm run start   # Run the production server on http://localhost:3000
+npm run lint    # Run ESLint across the repository
+npm run clean   # Remove .next, out, and dist build folders
 ```
 
 ## Project Structure
@@ -78,37 +83,47 @@ npm run lint
 portfolioWebsite/
 ├── public/
 │   ├── assets/
-│   │   ├── cv/                    # CV PDF
-│   │   └── videos/                # Background videos
+│   │   ├── cv/
+│   │   │   └── Basanta_Duwal_Junior_Developer_CV.pdf
+│   │   └── videos/
+│   │       ├── contact-hands.mp4
+│   │       └── hero-character.mp4
 │   └── favicon.ico
 ├── src/
 │   ├── app/
-│   │   ├── globals.css            # Global theme, Tailwind CSS v4, keyframes
-│   │   ├── layout.jsx             # Root layout, Google Fonts, metadata
-│   │   └── page.jsx               # Home page composing all sections
+│   │   ├── api/contact/route.js         # Contact endpoint (Resend + mailto fallback)
+│   │   ├── projects/[slug]/page.jsx     # Dynamic project case study pages
+│   │   ├── globals.css                  # Tailwind CSS v4 theme, Lenis helpers, scrollbar
+│   │   ├── layout.jsx                   # Root layout, Google Fonts, metadata, JSON-LD
+│   │   ├── opengraph-image.jsx          # Generated Open Graph preview image
+│   │   ├── page.jsx                     # Main landing page
+│   │   ├── robots.js                    # Robots metadata route
+│   │   └── sitemap.js                   # Dynamic sitemap metadata route
 │   ├── components/
 │   │   ├── common/
-│   │   │   ├── CursorGlow.jsx          # Reactive cursor aura and click ripples
-│   │   │   ├── MotionProvider.jsx    # Reduced-motion configuration wrapper
-│   │   │   ├── ScrollReset.jsx       # Scroll-to-top on route change
-│   │   │   └── SmoothScrollProvider.jsx # Lenis + GSAP ScrollTrigger setup
+│   │   │   ├── AmbientEmbers.jsx        # Canvas gold ember and dust particle layer
+│   │   │   ├── CursorGlow.jsx           # Reactive cursor aura and click ripples
+│   │   │   ├── MotionProvider.jsx       # Global reduced-motion wrapper
+│   │   │   ├── ScrollReset.jsx          # Resets scroll to top on load/navigation
+│   │   │   └── SmoothScrollProvider.jsx # Lenis synced with GSAP ScrollTrigger
 │   │   ├── layout/
-│   │   │   ├── EditorialRibbon.jsx
-│   │   │   └── Navbar.jsx
+│   │   │   ├── EditorialRibbon.jsx      # Scroll-scrubbed velocity-skewed divider ribbon
+│   │   │   └── Navbar.jsx               # Fixed top bar, scroll-spy, progress hairline
 │   │   ├── sections/
-│   │   │   ├── ContactSection.jsx
-│   │   │   ├── HeroSection.jsx
-│   │   │   ├── ProjectsSection.jsx
-│   │   │   ├── SkillsEducationSection.jsx
-│   │   │   └── TechEcosystemSection.jsx
+│   │   │   ├── ContactSection.jsx       # Scroll-scrubbed video finale, form, footer
+│   │   │   ├── HeroSection.jsx          # Full-bleed portrait hero with parallax exit
+│   │   │   ├── ProjectsSection.jsx      # Filterable sticky-stacking deck & modal
+│   │   │   ├── SkillsEducationSection.jsx # Skills spotlight, 3D education cards, CV modal
+│   │   │   └── TechEcosystemSection.jsx # Dual counter-scrolling marquee rows
 │   │   └── ui/
-│   │       ├── BackgroundVideo.jsx
-│   │       ├── ProjectVisual.jsx
-│   │       └── TypedHeading.jsx
+│   │       ├── BackgroundVideo.jsx      # Mouse-scrubbed hero background video
+│   │       ├── ProjectVisual.jsx        # Scaled live iframe preview frame
+│   │       └── TypedHeading.jsx         # Two-tone typewriter heading component
 │   ├── data/
-│   │   └── portfolioData.js       # Profile, projects, skills, and education data
+│   │   └── portfolioData.js             # Profile, projects, skills, and education data
 │   └── hooks/
-│       └── useTypewriter.js       # Typewriter animation hook
+│       └── useTypewriter.js             # Typewriter text animation hook
+├── .env.example
 ├── eslint.config.mjs
 ├── jsconfig.json
 ├── next.config.mjs
@@ -118,13 +133,14 @@ portfolioWebsite/
 
 ## Customization
 
-- Update profile, education, skills, projects, and social links in `src/data/portfolioData.js`.
-- Edit page sections under `src/components/sections/`, UI widgets under `src/components/ui/`, and layout chrome under `src/components/layout/`.
-- Adjust global styles and animations in `src/app/globals.css`.
-- Replace media and CV assets under `public/assets/` (`cv/` for the PDF, `videos/` for clips).
+- **Content & Links:** Edit `src/data/portfolioData.js` to update profile details, projects, skills, and education entries.
+- **Sections & Motion:** Update layout or ScrollTrigger choreography inside `src/components/sections/`, `src/components/layout/`, and `src/components/common/`.
+- **Styling:** Adjust colors, custom scrollbar rules, and marquee keyframes in `src/app/globals.css`.
+- **Media Assets:** Replace the PDF under `public/assets/cv/` or the videos under `public/assets/videos/` (encoding scrubbing videos as all-intra H.264 keeps seeking responsive).
 
 ## Contact
 
-- Email: basantaduwal10@gmail.com
-- Phone: +977 9767234983
-- Location: Kamalbinayak, Bhaktapur
+- **Email:** basantaduwal10@gmail.com
+- **Phone:** +977 9767234983
+- **WhatsApp:** [Chat on WhatsApp](https://wa.me/9779767234983)
+- **Location:** Kamalbinayak, Bhaktapur
