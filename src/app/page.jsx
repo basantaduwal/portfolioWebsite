@@ -1,3 +1,4 @@
+import { AmbientEmbers } from '../components/common/AmbientEmbers';
 import { CursorGlow } from '../components/common/CursorGlow';
 import { ScrollReset } from '../components/common/ScrollReset';
 import { EditorialRibbon } from '../components/layout/EditorialRibbon';
@@ -13,6 +14,7 @@ export default function HomePage() {
     <div className="relative min-h-screen w-full bg-[#050505] text-white overflow-x-clip">
       <ScrollReset />
       <CursorGlow />
+      <AmbientEmbers />
       <Navbar />
       <main>
         <HeroSection />
