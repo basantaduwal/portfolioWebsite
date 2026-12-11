@@ -1,6 +1,6 @@
 'use client';
 
-import { AnimatePresence, motion, useScroll, useSpring } from 'motion/react';
+import { AnimatePresence, motion, useScroll } from 'motion/react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -20,54 +20,59 @@ export function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('');
 
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
-    restDelta: 0.001,
-  });
+  const { scrollYProgress: scaleX } = useScroll();
 
   useEffect(() => {
+    const sectionIds = ['work', 'skills', 'education', 'contact'];
+    let rafId = null;
+
+    const updateNavState = () => {
+      rafId = null;
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 24);
+
+      if (!isHome) return;
+
+      const atBottom =
+        window.innerHeight + scrollY >=
+        document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        setActiveSection('contact');
+        return;
+      }
+
+      // Single reference line just beneath the fixed navbar
+      const triggerY = Math.min(180, window.innerHeight * 0.22);
+      let current = '';
+
+      for (const id of sectionIds) {
+        const el = document.getElementById(id);
+        if (!el) continue;
+        if (el.getBoundingClientRect().top <= triggerY) {
+          current = id;
+        }
+      }
+
+      setActiveSection(current);
+    };
+
     const onScroll = () => {
-      setScrolled(window.scrollY > 24);
-      if (isHome && window.scrollY < 260) {
-        setActiveSection('');
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateNavState);
       }
     };
-    onScroll();
+
+    updateNavState();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [isHome]);
+    window.addEventListener('resize', onScroll, { passive: true });
 
-  // Active-section scroll-spy on home page
-  useEffect(() => {
-    if (!isHome) return;
-
-    const sectionIds = ['work', 'skills', 'education', 'contact'];
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-
-        if (visible.length > 0) {
-          setActiveSection(visible[0].target.id);
-        }
-      },
-      {
-        rootMargin: '-28% 0px -48% 0px',
-        threshold: [0.1, 0.25, 0.5],
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
       }
-    );
-
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    };
   }, [isHome]);
 
   useEffect(() => {
@@ -89,10 +94,16 @@ export function Navbar() {
     if (!isHome) return;
     event.preventDefault();
     if (id === 'top') {
+      setActiveSection('');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    const target = document.getElementById(id);
+    if (!target) return;
+    setActiveSection(id);
+    const navOffset = 72;
+    const top = Math.max(0, target.getBoundingClientRect().top + window.scrollY - navOffset);
+    window.scrollTo({ top, behavior: 'smooth' });
   };
 
   return (
@@ -129,7 +140,7 @@ export function Navbar() {
                 href={isHome ? `#${item.id}` : item.href}
                 onClick={(event) => handleSectionClick(event, item.id)}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative py-0.5 transition-colors whitespace-nowrap shrink-0 group ${
+                className={`relative py-0.5 transition-colors whitespace-nowrap shrink-0 group rounded-sm focus:outline-none focus-visible:ring-1 focus-visible:ring-[#F2B705]/70 ${
                   isActive
                     ? 'text-[#F2B705] font-semibold'
                     : 'text-white/70 hover:text-white'

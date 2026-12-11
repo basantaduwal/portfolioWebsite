@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useInView, useScroll, useTransform } from 'motion/react';
 import { useRef } from 'react';
 import { TypedHeading } from '../ui/TypedHeading';
 
@@ -160,18 +160,14 @@ function TechCard({ item }) {
 
 export function TechEcosystemSection() {
   const sectionRef = useRef(null);
+  const inView = useInView(sectionRef, { margin: '120px 0px' });
   const { scrollYProgress } = useScroll({
     target: sectionRef,
     offset: ['start end', 'end start'],
   });
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 140,
-    damping: 26,
-    restDelta: 0.001,
-  });
 
-  const rowOneDrift = useTransform(smoothProgress, [0, 1], [40, -60]);
-  const rowTwoDrift = useTransform(smoothProgress, [0, 1], [-60, 40]);
+  const rowOneDrift = useTransform(scrollYProgress, [0, 1], [36, -54]);
+  const rowTwoDrift = useTransform(scrollYProgress, [0, 1], [-54, 36]);
 
   return (
     <section
@@ -198,10 +194,23 @@ export function TechEcosystemSection() {
         />
       </motion.div>
 
-      {/* Dual counter-scrolling marquee tracks with soft horizontal edge masks */}
-      <div className="space-y-4 [mask-image:linear-gradient(to_right,transparent_0%,black_10%,black_90%,transparent_100%)]">
-        <motion.div style={{ x: rowOneDrift }} className="group">
-          <div className="flex w-max animate-[marquee_38s_linear_infinite] group-hover:[animation-play-state:paused]">
+      {/* Dual counter-scrolling marquee tracks with compositor-friendly edge fades (paused offscreen) */}
+      <div className="relative space-y-4">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 sm:w-28 bg-gradient-to-r from-[#050505] to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 sm:w-28 bg-gradient-to-l from-[#050505] to-transparent"
+        />
+
+        <motion.div style={{ x: rowOneDrift }} className="group will-change-transform">
+          <div
+            className={`flex w-max animate-[marquee_38s_linear_infinite] will-change-transform group-hover:[animation-play-state:paused] ${
+              inView ? '' : '[animation-play-state:paused]'
+            }`}
+          >
             {[0, 1].map((half) => (
               <div key={half} className="flex items-center gap-4 pr-4">
                 {[...ROW_ONE, ...ROW_ONE].map((item, idx) => (
@@ -212,8 +221,12 @@ export function TechEcosystemSection() {
           </div>
         </motion.div>
 
-        <motion.div style={{ x: rowTwoDrift }} className="group">
-          <div className="flex w-max animate-[marquee-reverse_42s_linear_infinite] group-hover:[animation-play-state:paused]">
+        <motion.div style={{ x: rowTwoDrift }} className="group will-change-transform">
+          <div
+            className={`flex w-max animate-[marquee-reverse_42s_linear_infinite] will-change-transform group-hover:[animation-play-state:paused] ${
+              inView ? '' : '[animation-play-state:paused]'
+            }`}
+          >
             {[0, 1].map((half) => (
               <div key={half} className="flex items-center gap-4 pr-4">
                 {[...ROW_TWO, ...ROW_TWO].map((item, idx) => (

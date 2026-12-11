@@ -4,7 +4,6 @@ import {
   AnimatePresence,
   motion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 import Link from 'next/link';
@@ -28,20 +27,14 @@ export function SkillsEducationSection() {
     target: skillsRef,
     offset: ['start 88%', 'center 52%'],
   });
-  const smoothSkills = useSpring(skillsProgress, {
-    stiffness: 150,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  const skillsLineScale = useTransform(smoothSkills, [0, 0.45], [0, 1]);
-  const spineScaleY = useTransform(smoothSkills, [0.15, 1], [0, 1]);
-  const row0X = useTransform(smoothSkills, [0.1, 0.6], [-28, 0]);
-  const row1X = useTransform(smoothSkills, [0.22, 0.75], [-28, 0]);
-  const row2X = useTransform(smoothSkills, [0.35, 0.9], [-28, 0]);
-  const row0Opacity = useTransform(smoothSkills, [0.1, 0.5], [0, 1]);
-  const row1Opacity = useTransform(smoothSkills, [0.22, 0.65], [0, 1]);
-  const row2Opacity = useTransform(smoothSkills, [0.35, 0.8], [0, 1]);
+  const skillsLineScale = useTransform(skillsProgress, [0, 0.45], [0, 1]);
+  const spineScaleY = useTransform(skillsProgress, [0.15, 1], [0, 1]);
+  const row0X = useTransform(skillsProgress, [0.1, 0.6], [-24, 0]);
+  const row1X = useTransform(skillsProgress, [0.22, 0.75], [-24, 0]);
+  const row2X = useTransform(skillsProgress, [0.35, 0.9], [-24, 0]);
+  const row0Opacity = useTransform(skillsProgress, [0.1, 0.5], [0, 1]);
+  const row1Opacity = useTransform(skillsProgress, [0.22, 0.65], [0, 1]);
+  const row2Opacity = useTransform(skillsProgress, [0.35, 0.8], [0, 1]);
 
   const rowAnimations = [
     { x: row0X, opacity: row0Opacity },
@@ -54,18 +47,13 @@ export function SkillsEducationSection() {
     target: educationRef,
     offset: ['start 90%', 'center 58%'],
   });
-  const smoothEdu = useSpring(eduProgress, {
-    stiffness: 140,
-    damping: 26,
-    restDelta: 0.001,
-  });
 
-  const eduLineScale = useTransform(smoothEdu, [0, 0.45], [0, 1]);
-  const leftCardX = useTransform(smoothEdu, [0.15, 0.85], [-32, 0]);
-  const rightCardX = useTransform(smoothEdu, [0.15, 0.85], [32, 0]);
-  const leftRotateY = useTransform(smoothEdu, [0.15, 0.85], [7, 0]);
-  const rightRotateY = useTransform(smoothEdu, [0.15, 0.85], [-7, 0]);
-  const cardsOpacity = useTransform(smoothEdu, [0.15, 0.6], [0.15, 1]);
+  const eduLineScale = useTransform(eduProgress, [0, 0.45], [0, 1]);
+  const leftCardX = useTransform(eduProgress, [0.15, 0.85], [-28, 0]);
+  const rightCardX = useTransform(eduProgress, [0.15, 0.85], [28, 0]);
+  const leftRotateY = useTransform(eduProgress, [0.15, 0.85], [5, 0]);
+  const rightRotateY = useTransform(eduProgress, [0.15, 0.85], [-5, 0]);
+  const cardsOpacity = useTransform(eduProgress, [0.15, 0.6], [0.2, 1]);
 
   useEffect(() => {
     if (!cvModalOpen) return;

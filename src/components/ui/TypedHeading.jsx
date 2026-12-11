@@ -67,35 +67,42 @@ export function TypedHeading({
     };
   }, [shouldStart, totalLength, speed, startDelay]);
 
-  const shownPrefix = prefix.slice(0, Math.min(typedCount, prefix.length));
-  const shownAccent =
-    typedCount > prefix.length
-      ? accent.slice(0, typedCount - prefix.length)
-      : '';
+  const prefixCount = Math.min(typedCount, prefix.length);
+  const accentCount = Math.max(0, typedCount - prefix.length);
+
+  const shownPrefix = prefix.slice(0, prefixCount);
+  const hiddenPrefix = prefix.slice(prefixCount);
+  const shownAccent = accent.slice(0, accentCount);
+  const hiddenAccent = accent.slice(accentCount);
+
+  const caretInPrefix = typedCount < prefix.length;
+
+  // Non-atomic, zero-width inline caret so typing never widens the line or wraps words
+  const caret =
+    shouldStart && showCaret ? (
+      <span aria-hidden="true" className="relative inline">
+        <span className="pointer-events-none absolute left-[0.06em] top-[0.14em] bottom-[0.08em] w-[0.065em] bg-[#F2B705] rounded-[1px] animate-[blink_0.9s_step-end_infinite]" />
+      </span>
+    ) : null;
 
   const Tag = as === 'h1' ? 'h1' : 'h2';
 
   return (
     <Tag ref={ref} className={className}>
       <span className="sr-only">{fullText}</span>
-      <span aria-hidden="true" className="relative block">
-        {/* Invisible full text reserves exact height & line breaks with zero layout shift */}
-        <span className="invisible select-none">
-          <span>{prefix}</span>
-          <span className="italic font-semibold">{accent}</span>
-        </span>
-
-        {/* Visible live-typed overlay */}
-        <span className="absolute inset-0">
-          <span>{shownPrefix}</span>
-          {shownAccent && (
-            <span className="italic text-[#F2B705]">{shownAccent}</span>
+      <span aria-hidden="true" className="inline-block pr-[0.16em]">
+        <span>
+          {shownPrefix}
+          {caretInPrefix && caret}
+          {hiddenPrefix && (
+            <span className="invisible select-none">{hiddenPrefix}</span>
           )}
-          {shouldStart && showCaret && (
-            <span
-              aria-hidden="true"
-              className="inline-block w-[0.065em] h-[0.82em] bg-[#F2B705] align-baseline ml-[0.1em] rounded-[1px] animate-[blink_0.9s_step-end_infinite]"
-            />
+        </span>
+        <span className="italic text-[#F2B705]">
+          {shownAccent}
+          {!caretInPrefix && caret}
+          {hiddenAccent && (
+            <span className="invisible select-none">{hiddenAccent}</span>
           )}
         </span>
       </span>

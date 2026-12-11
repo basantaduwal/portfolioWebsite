@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { useRef, useState } from 'react';
 import { BackgroundVideo } from '../ui/BackgroundVideo';
 import { TypedHeading } from '../ui/TypedHeading';
@@ -22,17 +22,11 @@ export function HeroSection() {
     offset: ['start start', 'end start'],
   });
 
-  const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 160,
-    damping: 28,
-    restDelta: 0.001,
-  });
-
-  const videoScale = useTransform(smoothProgress, [0, 1], [1, 1.08]);
-  const videoY = useTransform(smoothProgress, [0, 1], [0, 60]);
-  const videoOpacity = useTransform(smoothProgress, [0, 0.85, 1], [1, 0.45, 0.15]);
-  const copyY = useTransform(smoothProgress, [0, 1], [0, -36]);
-  const copyOpacity = useTransform(smoothProgress, [0, 0.75], [1, 0]);
+  const videoScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
+  const videoY = useTransform(scrollYProgress, [0, 1], [0, 56]);
+  const videoOpacity = useTransform(scrollYProgress, [0, 0.85, 1], [1, 0.45, 0.15]);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, -32]);
+  const copyOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
 
   const handleCopyEmail = async () => {
     try {
@@ -53,15 +47,15 @@ export function HeroSection() {
       {/* Full-bleed mouse-scrubbed hero portrait */}
       <motion.div
         style={{ scale: videoScale, y: videoY, opacity: videoOpacity }}
-        className="absolute inset-0 pointer-events-none"
+        className="absolute inset-0 pointer-events-none will-change-transform"
       >
         <BackgroundVideo />
       </motion.div>
 
-      {/* Subtle warm gold spotlight behind portrait */}
+      {/* Subtle warm gold spotlight behind portrait (radial gradient instead of expensive Gaussian blur) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-[8%] top-[22%] w-[520px] h-[520px] rounded-full bg-[#F2B705]/[0.06] blur-[120px]"
+        className="pointer-events-none absolute right-[4%] top-[14%] w-[640px] h-[640px] rounded-full bg-[radial-gradient(circle,rgba(242,183,5,0.09)_0%,rgba(242,183,5,0.025)_42%,transparent_72%)]"
       />
 
       {/* Left contrast scrim for crisp legibility */}
@@ -73,7 +67,7 @@ export function HeroSection() {
       <div className="relative z-10 w-full px-5 sm:px-8 md:px-12 pt-28 pb-24">
         <motion.div
           style={{ y: copyY, opacity: copyOpacity }}
-          className="max-w-2xl"
+          className="max-w-2xl will-change-transform"
         >
           <motion.p
             initial={{ opacity: 0, y: 12 }}

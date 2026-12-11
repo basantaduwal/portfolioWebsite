@@ -12,7 +12,6 @@ export default function HomePage() {
   return (
     <div className="relative min-h-screen w-full bg-[#050505] text-white overflow-x-clip">
       <ScrollReset />
-      <div aria-hidden="true" className="film-grain" />
       <CursorGlow />
       <Navbar />
       <main>

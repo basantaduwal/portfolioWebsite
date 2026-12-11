@@ -8,7 +8,7 @@ export const PROFILE = {
   githubDisplay: 'github.com/basantaduwal',
   linkedinUrl: 'https://www.linkedin.com/in/basantaduwal',
   linkedinDisplay: 'linkedin.com/in/basantaduwal',
-  cvUrl: '/assets/aistudio/Basanta_Duwal_Junior_Developer_CV_fca93214.pdf',
+  cvUrl: '/assets/cv/Basanta_Duwal_Junior_Developer_CV.pdf',
   summary:
     'BSc (Hons) Information Technology student with hands-on experience in web development and a strong interest in building user-friendly digital solutions. Experienced in developing responsive web applications using HTML, CSS, JavaScript, React.js, Next.js, Node.js, and Express.js. Strong problem-solving skills with a willingness to learn new technologies and gain practical experience in software development.',
 };

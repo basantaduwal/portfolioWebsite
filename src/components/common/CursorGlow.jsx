@@ -3,11 +3,10 @@
 import {
   AnimatePresence,
   motion,
-  useMotionTemplate,
   useMotionValue,
   useSpring,
 } from 'motion/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export function CursorGlow() {
   const [enabled, setEnabled] = useState(false);
@@ -16,22 +15,20 @@ export function CursorGlow() {
   const [isPressed, setIsPressed] = useState(false);
   const [ripples, setRipples] = useState([]);
 
+  const visibleRef = useRef(false);
+  const interactiveRef = useRef(false);
+  const lastTargetRef = useRef(null);
+
   const rawX = useMotionValue(-999);
   const rawY = useMotionValue(-999);
 
-  // Soft wide ambient spotlight trail
-  const auraX = useSpring(rawX, { stiffness: 110, damping: 24, mass: 0.6 });
-  const auraY = useSpring(rawY, { stiffness: 110, damping: 24, mass: 0.6 });
+  // Soft trailing aura orb moved strictly via GPU transform (zero full-viewport repaints)
+  const auraX = useSpring(rawX, { stiffness: 120, damping: 26, mass: 0.55 });
+  const auraY = useSpring(rawY, { stiffness: 120, damping: 26, mass: 0.55 });
 
   // Snappy trailing halo ring
-  const ringX = useSpring(rawX, { stiffness: 420, damping: 32, mass: 0.3 });
-  const ringY = useSpring(rawY, { stiffness: 420, damping: 32, mass: 0.3 });
-
-  // Immediate core dot
-  const dotX = useSpring(rawX, { stiffness: 900, damping: 45, mass: 0.15 });
-  const dotY = useSpring(rawY, { stiffness: 900, damping: 45, mass: 0.15 });
-
-  const ambientBackground = useMotionTemplate`radial-gradient(460px circle at ${auraX}px ${auraY}px, rgba(242, 183, 5, 0.085), rgba(255, 255, 255, 0.025) 45%, transparent 72%)`;
+  const ringX = useSpring(rawX, { stiffness: 420, damping: 32, mass: 0.28 });
+  const ringY = useSpring(rawY, { stiffness: 420, damping: 32, mass: 0.28 });
 
   useEffect(() => {
     const finePointerQuery = window.matchMedia(
@@ -59,27 +56,37 @@ export function CursorGlow() {
   useEffect(() => {
     if (!enabled) return;
 
-    const handleMouseMove = (event) => {
+    const handlePointerMove = (event) => {
       rawX.set(event.clientX);
       rawY.set(event.clientY);
-      setVisible(true);
+
+      if (!visibleRef.current) {
+        visibleRef.current = true;
+        setVisible(true);
+      }
 
       const target = event.target;
-      const interactive = Boolean(
-        target &&
-          typeof target.closest === 'function' &&
-          target.closest(
-            'a, button, input, textarea, select, [role="button"], article'
-          )
-      );
-      setIsInteractive(interactive);
+      if (target !== lastTargetRef.current) {
+        lastTargetRef.current = target;
+        const interactive = Boolean(
+          target &&
+            typeof target.closest === 'function' &&
+            target.closest(
+              'a, button, input, textarea, select, [role="button"], article'
+            )
+        );
+        if (interactive !== interactiveRef.current) {
+          interactiveRef.current = interactive;
+          setIsInteractive(interactive);
+        }
+      }
     };
 
     const handleMouseDown = (event) => {
       setIsPressed(true);
       const id = Date.now() + Math.random();
       setRipples((prev) => [
-        ...prev.slice(-4),
+        ...prev.slice(-3),
         { id, x: event.clientX, y: event.clientY },
       ]);
     };
@@ -89,18 +96,21 @@ export function CursorGlow() {
     };
 
     const handleMouseLeave = () => {
+      visibleRef.current = false;
+      interactiveRef.current = false;
+      lastTargetRef.current = null;
       setVisible(false);
       setIsInteractive(false);
       setIsPressed(false);
     };
 
-    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
     window.addEventListener('mousedown', handleMouseDown, { passive: true });
     window.addEventListener('mouseup', handleMouseUp, { passive: true });
     document.documentElement.addEventListener('mouseleave', handleMouseLeave);
 
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('pointermove', handlePointerMove);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
       document.documentElement.removeEventListener(
@@ -117,12 +127,17 @@ export function CursorGlow() {
       aria-hidden="true"
       className="fixed inset-0 z-50 pointer-events-none overflow-hidden"
     >
-      {/* Wide ambient gold glow over dark background */}
+      {/* Static radial-gradient orb translated via GPU transform instead of repainting the whole screen */}
       <motion.div
-        style={{ background: ambientBackground }}
+        style={{
+          x: auraX,
+          y: auraY,
+          translateX: '-50%',
+          translateY: '-50%',
+        }}
         animate={{ opacity: visible ? 1 : 0 }}
         transition={{ duration: 0.25 }}
-        className="fixed inset-0 mix-blend-screen"
+        className="fixed top-0 left-0 w-[440px] h-[440px] rounded-full will-change-transform bg-[radial-gradient(circle,rgba(242,183,5,0.085)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)]"
       />
 
       {/* Trailing reactive halo ring */}
@@ -149,14 +164,14 @@ export function CursorGlow() {
           borderColor: { duration: 0.18 },
           backgroundColor: { duration: 0.18 },
         }}
-        className="fixed top-0 left-0 w-9 h-9 rounded-full border"
+        className="fixed top-0 left-0 w-9 h-9 rounded-full border will-change-transform"
       />
 
-      {/* Precision gold dot */}
+      {/* Precision gold dot bound directly to pointer coordinates for zero input lag */}
       <motion.div
         style={{
-          x: dotX,
-          y: dotY,
+          x: rawX,
+          y: rawY,
           translateX: '-50%',
           translateY: '-50%',
         }}
@@ -168,7 +183,7 @@ export function CursorGlow() {
           opacity: { duration: 0.15 },
           scale: { type: 'spring', stiffness: 500, damping: 28 },
         }}
-        className="fixed top-0 left-0 w-1.5 h-1.5 rounded-full bg-[#F2B705]"
+        className="fixed top-0 left-0 w-1.5 h-1.5 rounded-full bg-[#F2B705] will-change-transform"
       />
 
       {/* Click pulse ripples */}
@@ -179,7 +194,7 @@ export function CursorGlow() {
             initial={{ opacity: 0.65, scale: 0.25 }}
             animate={{ opacity: 0, scale: 2.2 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
             onAnimationComplete={() => {
               setRipples((prev) => prev.filter((item) => item.id !== ripple.id));
             }}
@@ -189,7 +204,7 @@ export function CursorGlow() {
               translateX: '-50%',
               translateY: '-50%',
             }}
-            className="fixed w-10 h-10 rounded-full border border-[#F2B705]/65"
+            className="fixed w-10 h-10 rounded-full border border-[#F2B705]/65 will-change-transform"
           />
         ))}
       </AnimatePresence>

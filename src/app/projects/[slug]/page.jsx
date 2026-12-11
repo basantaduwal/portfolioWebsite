@@ -45,7 +45,6 @@ export default async function ProjectCaseStudyPage({ params }) {
 
   return (
     <div className="relative min-h-screen w-full bg-[#050505] text-white overflow-x-clip">
-      <div aria-hidden="true" className="film-grain" />
       <CursorGlow />
       <Navbar />
 

@@ -3,10 +3,8 @@
 import {
   AnimatePresence,
   motion,
-  useMotionTemplate,
   useMotionValue,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 import Link from 'next/link';
@@ -31,25 +29,6 @@ function StackingProjectCard({
   stackProgress,
   onSelect,
 }) {
-  const cardRef = useRef(null);
-  const { scrollYProgress: entryProgress } = useScroll({
-    target: cardRef,
-    offset: ['start end', 'start 22%'],
-  });
-  const smoothEntry = useSpring(entryProgress, {
-    stiffness: 160,
-    damping: 26,
-    restDelta: 0.001,
-  });
-
-  // Subtle tilt on the preview frame as the card glides into stack position
-  const previewRotate = useTransform(
-    smoothEntry,
-    [0, 1],
-    [index % 2 === 1 ? -2.2 : 1.6, 0]
-  );
-  const previewY = useTransform(smoothEntry, [0, 1], [18, 0]);
-
   // Scale down & darken behind an internal scrim only AFTER the next card climbs over this one
   const isLast = index === totalVisible - 1;
   const segments = Math.max(1, totalVisible - 1);
@@ -68,9 +47,8 @@ function StackingProjectCard({
     [0, isLast ? 0 : 0.45]
   );
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const cardGlow = useMotionTemplate`radial-gradient(460px circle at ${mouseX}px ${mouseY}px, rgba(242,183,5,0.08), transparent 70%)`;
+  const mouseX = useMotionValue(-300);
+  const mouseY = useMotionValue(-300);
 
   const handleMouseMove = (event) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -83,7 +61,6 @@ function StackingProjectCard({
 
   return (
     <motion.div
-      ref={cardRef}
       initial={{ opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.96 }}
@@ -100,48 +77,51 @@ function StackingProjectCard({
           transformOrigin: 'top center',
         }}
         onMouseMove={handleMouseMove}
-        className={`group relative overflow-hidden rounded-[28px] border ${surfaceClass} shadow-[0_-28px_72px_-12px_rgba(0,0,0,0.98),inset_0_1px_0_0_rgba(255,255,255,0.08)] p-7 sm:p-10 lg:p-12 transition-colors duration-200 hover:border-white/30`}
+        className={`group relative overflow-hidden rounded-[28px] border ${surfaceClass} shadow-[0_-18px_40px_-10px_rgba(0,0,0,0.92),inset_0_1px_0_0_rgba(255,255,255,0.08)] px-7 pt-6 pb-7 sm:px-10 sm:pt-7 sm:pb-10 lg:px-12 lg:pt-8 lg:pb-11 transition-colors duration-200 hover:border-white/30 will-change-transform [contain:layout_paint]`}
       >
         {/* Solid internal shadow scrim that dims covered cards without making the card itself transparent */}
         {!isLast && (
           <motion.div
             aria-hidden="true"
             style={{ opacity: coveredScrimOpacity }}
-            className="pointer-events-none absolute inset-0 z-20 bg-[#050505]"
+            className="pointer-events-none absolute inset-0 z-20 bg-[#050505] will-change-[opacity]"
           />
         )}
 
-        {/* Subtle interactive cursor sheen */}
+        {/* GPU-translated cursor sheen orb (avoids repainting the full card on mouse move) */}
         <motion.div
           aria-hidden="true"
-          style={{ background: cardGlow }}
-          className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+          style={{
+            x: mouseX,
+            y: mouseY,
+            translateX: '-50%',
+            translateY: '-50%',
+          }}
+          className="pointer-events-none absolute top-0 left-0 w-[420px] h-[420px] rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 will-change-transform bg-[radial-gradient(circle,rgba(242,183,5,0.08)_0%,transparent_70%)]"
         />
 
-        {/* Large top-right editorial index matching stacked showcase cards */}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none hidden sm:block absolute top-6 right-8 font-heading font-medium text-[34px] lg:text-[42px] leading-none tabular-nums text-white/15 group-hover:text-[#F2B705]/45 transition-colors duration-300"
-        >
-          {project.index}
-        </span>
+        {/* In-flow card meta header so 01 / 02 / 03 never overlaps the preview frame */}
+        <div className="relative z-10 flex items-center justify-between gap-4 mb-5 sm:mb-6">
+          <div className="flex items-center gap-2 font-mono text-[12px] text-white/55 min-w-0">
+            <span className="shrink-0">{project.category}</span>
+            <span aria-hidden="true" className="shrink-0">
+              ·
+            </span>
+            <span className="truncate">{project.displayUrl}</span>
+          </div>
+
+          <span
+            aria-hidden="true"
+            className="shrink-0 font-heading font-semibold text-[24px] sm:text-[30px] lg:text-[34px] leading-none tabular-nums text-white/25 group-hover:text-[#F2B705]/70 transition-colors duration-300"
+          >
+            {project.index}
+          </span>
+        </div>
 
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           {/* Left column: Typography, summary, and actions */}
           <div className="lg:col-span-5 flex flex-col justify-between gap-6">
             <div>
-              <div className="flex items-center gap-2 font-mono text-[12px] text-white/55 mb-4">
-                <span className="sm:hidden tabular-nums text-[#F2B705]">
-                  {project.index}
-                </span>
-                <span aria-hidden="true" className="sm:hidden">
-                  ·
-                </span>
-                <span>{project.category}</span>
-                <span aria-hidden="true">·</span>
-                <span className="truncate">{project.displayUrl}</span>
-              </div>
-
               <h3 className="font-heading font-semibold text-[clamp(1.75rem,3vw,2.6rem)] leading-[1.08] tracking-[-0.025em] text-white text-balance">
                 {project.title}
               </h3>
@@ -188,13 +168,10 @@ function StackingProjectCard({
             </div>
           </div>
 
-          {/* Right column: Elevated live website preview with gentle scroll tilt */}
-          <motion.div
-            style={{ rotate: previewRotate, y: previewY }}
-            className="lg:col-span-7 shadow-[0_24px_64px_-18px_rgba(0,0,0,0.9)] rounded-xl"
-          >
+          {/* Right column: Elevated live website preview (unrotated to avoid iframe re-rasterization jank) */}
+          <div className="lg:col-span-7 shadow-[0_16px_38px_-14px_rgba(0,0,0,0.85)] rounded-xl">
             <ProjectVisual project={project} />
-          </motion.div>
+          </div>
         </div>
       </motion.article>
     </motion.div>
@@ -217,11 +194,6 @@ export function ProjectsSection() {
   const { scrollYProgress: stackProgress } = useScroll({
     target: stackContainerRef,
     offset: ['start start', 'end end'],
-  });
-  const smoothStack = useSpring(stackProgress, {
-    stiffness: 150,
-    damping: 28,
-    restDelta: 0.001,
   });
 
   const visibleProjects =
@@ -313,7 +285,7 @@ export function ProjectsSection() {
                 project={project}
                 index={index}
                 totalVisible={visibleProjects.length}
-                stackProgress={smoothStack}
+                stackProgress={stackProgress}
                 onSelect={setSelectedProject}
               />
             ))}

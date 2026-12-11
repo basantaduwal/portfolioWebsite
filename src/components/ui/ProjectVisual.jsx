@@ -93,7 +93,7 @@ export function ProjectVisual({ project }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`Open ${project.title} live website (${project.displayUrl})`}
-        className="block relative aspect-[16/9] w-full overflow-hidden bg-[#060608] cursor-pointer"
+        className="block relative aspect-[16/9] w-full overflow-hidden bg-[#060608] cursor-pointer [contain:strict]"
       >
         <div ref={viewportRef} className="relative w-full h-full">
           {/* Styled fallback card visible while live site renders or wakes up */}

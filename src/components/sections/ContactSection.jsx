@@ -4,7 +4,6 @@ import {
   AnimatePresence,
   motion,
   useScroll,
-  useSpring,
   useTransform,
 } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
@@ -12,8 +11,7 @@ import { TypedHeading } from '../ui/TypedHeading';
 import { PROFILE } from '../../data/portfolioData';
 
 const EASE_OUT = [0.16, 1, 0.3, 1];
-const CONTACT_BG_VIDEO_URL =
-  '/assets/aistudio/Touching_fingers_to_end_video_6b8bea73_1d6084ca.mp4';
+const CONTACT_BG_VIDEO_URL = '/assets/videos/contact-hands.mp4';
 
 export function ContactSection() {
   const [name, setName] = useState('');
@@ -30,29 +28,55 @@ export function ContactSection() {
   const targetTimeRef = useRef(0);
   const lastSeekAtRef = useRef(0);
   const rafIdRef = useRef(null);
-  const [videoSrc, setVideoSrc] = useState(CONTACT_BG_VIDEO_URL);
+  const isVisibleRef = useRef(false);
+  const preloadedRef = useRef(false);
+  const [videoSrc, setVideoSrc] = useState(undefined);
 
-  // Preload the video into an in-memory Blob URL for instant scroll scrubbing
+  // Only preload the 4MB contact video once the user scrolls close to the footer
   useEffect(() => {
+    const footer = footerRef.current;
+    if (!footer) return;
+
     let active = true;
     let objectUrl = null;
 
-    fetch(CONTACT_BG_VIDEO_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to preload contact video');
-        return res.blob();
-      })
-      .then((blob) => {
-        if (!active) return;
-        objectUrl = URL.createObjectURL(blob);
-        setVideoSrc(objectUrl);
-      })
-      .catch(() => {
-        // Fallback smoothly to direct URL
-      });
+    const preloadObserver = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting || preloadedRef.current) return;
+        preloadedRef.current = true;
+        preloadObserver.disconnect();
+
+        fetch(CONTACT_BG_VIDEO_URL)
+          .then((res) => {
+            if (!res.ok) throw new Error('Failed to preload contact video');
+            return res.blob();
+          })
+          .then((blob) => {
+            if (!active) return;
+            objectUrl = URL.createObjectURL(blob);
+            setVideoSrc(objectUrl);
+          })
+          .catch(() => {
+            if (active) setVideoSrc(CONTACT_BG_VIDEO_URL);
+          });
+      },
+      { rootMargin: '600px 0px' }
+    );
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        isVisibleRef.current = Boolean(entries[0]?.isIntersecting);
+      },
+      { threshold: 0 }
+    );
+
+    preloadObserver.observe(footer);
+    visibilityObserver.observe(footer);
 
     return () => {
       active = false;
+      preloadObserver.disconnect();
+      visibilityObserver.disconnect();
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
@@ -63,36 +87,35 @@ export function ContactSection() {
     target: footerRef,
     offset: ['start 95%', 'end end'],
   });
-  const smoothFooter = useSpring(scrollYProgress, {
-    stiffness: 150,
-    damping: 26,
-    restDelta: 0.001,
-  });
 
-  const lineScale = useTransform(smoothFooter, [0, 0.35], [0, 1]);
-  const videoOpacity = useTransform(smoothFooter, [0, 0.35], [0.38, 0.62]);
-  const glowOpacity = useTransform(smoothFooter, [0.5, 1], [0, 0.6]);
-  const glowScale = useTransform(smoothFooter, [0.55, 1], [0.6, 1.25]);
-  const riseY = useTransform(smoothFooter, [0, 0.7], [28, 0]);
-  const riseScale = useTransform(smoothFooter, [0, 0.7], [0.97, 1]);
+  const lineScale = useTransform(scrollYProgress, [0, 0.35], [0, 1]);
+  const videoOpacity = useTransform(scrollYProgress, [0, 0.35], [0.38, 0.62]);
+  const glowOpacity = useTransform(scrollYProgress, [0.5, 1], [0, 0.65]);
+  const glowScale = useTransform(scrollYProgress, [0.55, 1], [0.65, 1.2]);
+  const riseY = useTransform(scrollYProgress, [0, 0.7], [24, 0]);
+  const riseScale = useTransform(scrollYProgress, [0, 0.7], [0.98, 1]);
 
   useEffect(() => {
     const syncVideo = () => {
       rafIdRef.current = null;
+      if (!isVisibleRef.current) return;
+
       const video = videoRef.current;
       if (!video || !video.duration || Number.isNaN(video.duration)) return;
       if (video.readyState < 2) return;
 
       const now = performance.now();
-      const canSeek = !video.seeking || now - lastSeekAtRef.current > 240;
+      const elapsed = now - lastSeekAtRef.current;
+      const canSeek = (!video.seeking && elapsed >= 32) || elapsed > 200;
 
-      if (canSeek && Math.abs(targetTimeRef.current - video.currentTime) > 0.015) {
+      if (canSeek && Math.abs(targetTimeRef.current - video.currentTime) > 0.035) {
         lastSeekAtRef.current = now;
         video.currentTime = targetTimeRef.current;
       }
     };
 
-    const unsubscribe = smoothFooter.on('change', (latest) => {
+    const unsubscribe = scrollYProgress.on('change', (latest) => {
+      if (!isVisibleRef.current) return;
       const video = videoRef.current;
       if (!video || !video.duration || Number.isNaN(video.duration)) return;
 
@@ -111,23 +134,23 @@ export function ContactSection() {
         window.cancelAnimationFrame(rafIdRef.current);
       }
     };
-  }, [smoothFooter]);
+  }, [scrollYProgress]);
 
-  const handleSeeked = () => {
+  const handleLoadedMetadata = () => {
     const video = videoRef.current;
     if (!video || !video.duration || Number.isNaN(video.duration)) return;
-
-    if (Math.abs(targetTimeRef.current - video.currentTime) > 0.02) {
-      lastSeekAtRef.current = performance.now();
-      video.currentTime = targetTimeRef.current;
-    }
+    const clamped = Math.max(0, Math.min(1, scrollYProgress.get()));
+    const safeDuration = Math.max(0, video.duration - 0.04);
+    targetTimeRef.current = clamped * safeDuration;
+    video.currentTime = targetTimeRef.current;
   };
 
-  const handleCanPlay = () => {
+  const handleSeeked = () => {
+    if (!isVisibleRef.current) return;
     const video = videoRef.current;
     if (!video || !video.duration || Number.isNaN(video.duration)) return;
 
-    if (Math.abs(targetTimeRef.current - video.currentTime) > 0.02) {
+    if (Math.abs(targetTimeRef.current - video.currentTime) > 0.05) {
       lastSeekAtRef.current = performance.now();
       video.currentTime = targetTimeRef.current;
     }
@@ -213,18 +236,18 @@ export function ContactSection() {
           src={videoSrc}
           muted
           playsInline
-          preload="auto"
+          preload="none"
+          onLoadedMetadata={handleLoadedMetadata}
           onSeeked={handleSeeked}
-          onCanPlay={handleCanPlay}
-          className="w-full h-full object-cover object-center invert brightness-[0.94] contrast-[1.42] mix-blend-screen"
+          className="w-full h-full object-cover object-center invert brightness-[0.94] contrast-[1.42] mix-blend-screen will-change-transform"
         />
       </motion.div>
 
-      {/* Gold electric spark glow at fingertip contact point */}
+      {/* Gold electric spark glow at fingertip contact point (radial gradient instead of Gaussian blur) */}
       <motion.div
         aria-hidden="true"
         style={{ opacity: glowOpacity, scale: glowScale }}
-        className="pointer-events-none absolute top-[44%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-[1] w-[270px] h-[270px] rounded-full bg-[#F2B705]/40 blur-[85px] mix-blend-screen"
+        className="pointer-events-none absolute top-[44%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-[1] w-[420px] h-[420px] rounded-full will-change-transform bg-[radial-gradient(circle,rgba(242,183,5,0.34)_0%,rgba(242,183,5,0.1)_42%,transparent_72%)]"
       />
 
       {/* Balanced edge scrims to preserve text readability while keeping the hands visible */}
@@ -305,7 +328,7 @@ export function ContactSection() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10 }}
                   transition={{ duration: 0.25, ease: EASE_OUT }}
-                  className="rounded-2xl border border-white/15 bg-[#0B0B0D]/74 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 space-y-4"
+                  className="rounded-2xl border border-white/15 bg-[#0B0B0D]/90 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 space-y-4"
                 >
                   <h3 className="font-heading font-semibold text-[24px] tracking-tight text-white">
                     {submitMode === 'delivered'
@@ -368,7 +391,7 @@ export function ContactSection() {
                   transition={{ duration: 0.25, ease: EASE_OUT }}
                   onSubmit={handleSubmit}
                   noValidate
-                  className="rounded-2xl border border-white/[0.12] bg-[#0B0B0D]/74 backdrop-blur-md shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 space-y-5"
+                  className="rounded-2xl border border-white/[0.12] bg-[#0B0B0D]/90 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.06)] p-6 sm:p-8 space-y-5"
                 >
                   {/* Hidden honeypot field against automated spam */}
                   <input
@@ -494,9 +517,31 @@ export function ContactSection() {
             >
               Resume PDF
             </a>
-            <a href="#top" className="hover:text-[#F2B705] transition-colors">
-              Back to top ↑
-            </a>
+            <motion.button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.97 }}
+              transition={{ duration: 0.16, ease: EASE_OUT }}
+              aria-label="Back to top"
+              className="inline-flex items-center gap-2 rounded-full border border-[#F2B705]/45 bg-[#F2B705]/10 px-4 py-2 text-[13px] font-semibold text-[#F2B705] hover:bg-[#F2B705] hover:text-[#050505] hover:border-[#F2B705] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <span>Back to top</span>
+              <svg
+                width="13"
+                height="13"
+                viewBox="0 0 14 14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M7 11.5V2.5" />
+                <path d="M3 6.5L7 2.5L11 6.5" />
+              </svg>
+            </motion.button>
           </div>
         </div>
       </div>
