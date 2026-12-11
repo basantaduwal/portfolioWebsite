@@ -34,11 +34,13 @@ A dark obsidian and warm gold developer portfolio built with **Next.js 16 (App R
 
 ## Selected Projects
 
-| Project | Category | Description | Stack |
-| --- | --- | --- | --- |
-| [Mini Daraz](https://mini-daraz-mern.vercel.app/) | Full-Stack | E-commerce web application with persistent MongoDB storage, RESTful APIs, and separate user/admin workflows | React.js, Node.js, Express.js, MongoDB, REST APIs |
-| [Codelecta](https://codelecta.vercel.app/) | Frontend | Responsive online learning platform built with accessible markup and modular reusable components | React.js, JavaScript, HTML5, CSS3 |
-| [Gaming Library Management System](https://gaminlib.vercel.app/) | Frontend | Responsive personal game collection tracker with full CRUD workflows | React.js, JavaScript, HTML5, CSS3 |
+| # | Project | Category | Description | Stack | Source |
+| --- | --- | --- | --- | --- | --- |
+| 01 | [notHuman](https://not-human10.vercel.app/) | Frontend | Experimental interactive web space with pinned GSAP ScrollTrigger hero dive, Lenis smooth scroll, canvas particle field, filterable bento archive, and field notes reader | React 19, Vite, Tailwind CSS v4, Lenis, GSAP, Motion | [GitHub](https://github.com/basantaduwal/notHuman) |
+| 02 | [Mini Daraz](https://mini-daraz-mern.vercel.app/) | Full-Stack | MERN e-commerce storefront and order management platform with Customer/Admin roles, JWT & Google OAuth auth, Multer uploads, cart, checkout, and admin console | React 19, Vite 8, Tailwind CSS v4, Node.js, Express 4, MongoDB | [GitHub](https://github.com/basantaduwal/miniDaraz) |
+| 03 | [GaminLib](https://gaminlib.vercel.app/) | Frontend | Personal video game library tracker with live collection stats, genre and play-status filters, analytics dashboard, and game import form with cover upload | Next.js 16, React 19, TypeScript, Tailwind CSS v4, Zustand | [GitHub](https://github.com/basantaduwal/GaminLib) |
+| 04 | [Codelecta](https://codelecta.vercel.app/) | Frontend | Static multi-page learning platform with a six-course programming catalog (HTML, Python, React Basics, Java, C, PHP), modular CSS3, and account UI flows | HTML5, CSS3, JavaScript, Font Awesome | [GitHub](https://github.com/Codelecta/Codelecta) |
+| 05 | [YouTube Clone](https://youtube-clone-bd10.vercel.app/) | Frontend | Responsive YouTube clone backed by YouTube Data API v3 with category feeds, embedded watch page, live view/like/subscriber stats, comments, and recommendations | React 19, Vite, React Router 7, YouTube Data API v3, Moment.js | [GitHub](https://github.com/basantaduwal/youtubeClone) |
 
 ## Getting Started
 

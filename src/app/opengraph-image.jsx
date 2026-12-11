@@ -84,7 +84,7 @@ export default function OpenGraphImage() {
             color: 'rgba(255,255,255,0.65)',
           }}
         >
-          <span>Mini Daraz · Codelecta · Gaming Library</span>
+          <span>notHuman · Mini Daraz · GaminLib · Codelecta · YouTube Clone</span>
           <span style={{ color: '#FFFFFF' }}>basantaduwal10@gmail.com</span>
         </div>
       </div>

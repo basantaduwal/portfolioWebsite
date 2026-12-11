@@ -91,9 +91,21 @@ export default async function ProjectCaseStudyPage({ params }) {
               <span aria-hidden="true">↗</span>
             </a>
 
+            {project.repoUrl && (
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 border border-white/25 text-white rounded-full text-[14px] font-medium px-5 py-2.5 hover:bg-white hover:text-black hover:border-white transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>View on GitHub</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            )}
+
             <Link
               href="/#contact"
-              className="inline-flex items-center justify-center border border-white/25 text-white rounded-full text-[14px] font-medium px-5 py-2.5 hover:bg-white hover:text-black hover:border-white transition-colors whitespace-nowrap shrink-0"
+              className="inline-flex items-center text-[14px] font-medium text-white/75 hover:text-[#F2B705] underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
             >
               Discuss this project
             </Link>

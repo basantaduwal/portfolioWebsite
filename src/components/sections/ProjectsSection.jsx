@@ -15,9 +15,11 @@ const FILTERS = ['All', 'Full-Stack', 'Frontend'];
 const EASE_OUT = [0.16, 1, 0.3, 1];
 
 const CARD_SURFACES = [
-  'bg-[#0B0B0E] border-white/[0.12]',
-  'bg-[#101016] border-white/[0.15]',
-  'bg-[#15151D] border-white/[0.18]',
+  'bg-[#0A0A0D] border-white/[0.11]',
+  'bg-[#0D0D12] border-white/[0.13]',
+  'bg-[#101017] border-white/[0.15]',
+  'bg-[#13131B] border-white/[0.17]',
+  'bg-[#161620] border-white/[0.19]',
 ];
 
 function StackingProjectCard({
@@ -36,7 +38,8 @@ function StackingProjectCard({
     mouseY.set(event.clientY - rect.top);
   };
 
-  const stickyTopPx = 92 + index * 24;
+  const stickyStep = totalVisible > 3 ? 16 : 24;
+  const stickyTopPx = 86 + index * stickyStep;
   const surfaceClass = CARD_SURFACES[index % CARD_SURFACES.length];
 
   return (
@@ -152,9 +155,21 @@ function StackingProjectCard({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-[14px] font-medium text-white/85 hover:text-[#F2B705] transition-colors whitespace-nowrap shrink-0"
               >
-                <span>Visit live app</span>
+                <span>Live site</span>
                 <span aria-hidden="true">↗</span>
               </a>
+
+              {project.repoUrl && (
+                <a
+                  href={project.repoUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[13px] font-medium text-white/60 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>GitHub</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              )}
 
               <button
                 type="button"
@@ -288,9 +303,12 @@ export function ProjectsSection() {
         if (!nextItem) return;
 
         const depth = items.length - 1 - idx;
-        const targetScale = 1 - depth * 0.065;
-        const targetLift = -16 * depth;
-        const nextStickyTop = 92 + (idx + 1) * 24;
+        const scaleStep = items.length > 3 ? 0.036 : 0.065;
+        const liftStep = items.length > 3 ? -10 : -16;
+        const stickyStep = items.length > 3 ? 16 : 24;
+        const targetScale = 1 - depth * scaleStep;
+        const targetLift = liftStep * depth;
+        const nextStickyTop = 86 + (idx + 1) * stickyStep;
 
         const tl = gsap.timeline({
           scrollTrigger: {
@@ -499,6 +517,18 @@ export function ProjectsSection() {
                     <span>Open {selectedProject.displayUrl}</span>
                     <span aria-hidden="true">↗</span>
                   </a>
+
+                  {selectedProject.repoUrl && (
+                    <a
+                      href={selectedProject.repoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[14px] font-medium text-white/80 hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap shrink-0"
+                    >
+                      <span>Source code</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
 
                   <Link
                     href={`/projects/${selectedProject.id}`}
