@@ -58,8 +58,8 @@ export function SkillsEducationSection() {
         if (skillsIntroRef.current) {
           skillsTl.fromTo(
             skillsIntroRef.current,
-            { y: 48, opacity: 0.1 },
-            { y: 0, opacity: 1, ease: 'none', duration: 0.5 },
+            { y: 48 },
+            { y: 0, ease: 'none', duration: 0.5 },
             0
           );
         }
@@ -75,8 +75,8 @@ export function SkillsEducationSection() {
         rows.forEach((row, idx) => {
           skillsTl.fromTo(
             row,
-            { x: -58, scale: 0.96, opacity: 0 },
-            { x: 0, scale: 1, opacity: 1, ease: 'none', duration: 0.44 },
+            { x: -58, scale: 0.96 },
+            { x: 0, scale: 1, ease: 'none', duration: 0.44 },
             0.12 + idx * 0.18
           );
         });
@@ -102,8 +102,8 @@ export function SkillsEducationSection() {
         if (eduHeaderRef.current) {
           eduTl.fromTo(
             eduHeaderRef.current,
-            { y: 40, opacity: 0.1 },
-            { y: 0, opacity: 1, ease: 'none', duration: 0.4 },
+            { y: 40 },
+            { y: 0, ease: 'none', duration: 0.4 },
             0
           );
         }
@@ -119,7 +119,6 @@ export function SkillsEducationSection() {
               rotateY: isLeft ? 16 : -16,
               rotateZ: isLeft ? -1.8 : 1.8,
               scale: 0.91,
-              opacity: 0.08,
             },
             {
               x: 0,
@@ -127,7 +126,6 @@ export function SkillsEducationSection() {
               rotateY: 0,
               rotateZ: 0,
               scale: 1,
-              opacity: 1,
               ease: 'none',
               duration: 0.78,
             },
@@ -141,12 +139,10 @@ export function SkillsEducationSection() {
             {
               clipPath: 'inset(100% 0% 0% 0% round 16px)',
               y: 44,
-              opacity: 0.25,
             },
             {
               clipPath: 'inset(0% 0% 0% 0% round 16px)',
               y: 0,
-              opacity: 1,
               ease: 'none',
               scrollTrigger: {
                 trigger: cvStripRef.current,
@@ -198,7 +194,7 @@ export function SkillsEducationSection() {
             ref={skillsIntroRef}
             className="lg:col-span-5 lg:sticky lg:top-28 self-start will-change-transform"
           >
-            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/50 mb-2.5">
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/65 mb-2.5">
               <span className="text-[#F2B705]">02.</span> Profile &amp; Skills
             </p>
             <TypedHeading
@@ -247,7 +243,7 @@ export function SkillsEducationSection() {
                   data-skill-row
                   className="py-7 grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-baseline group will-change-transform"
                 >
-                  <h3 className="sm:col-span-4 font-mono text-[12px] uppercase tracking-[0.1em] text-white/45 transition-colors duration-200 group-hover:text-[#F2B705]">
+                  <h3 className="sm:col-span-4 font-mono text-[12px] uppercase tracking-[0.1em] text-white/65 transition-colors duration-200 group-hover:text-[#F2B705]">
                     {group.category}
                   </h3>
                   <div className="sm:col-span-8 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[17px] sm:text-[19px] font-medium leading-relaxed">
@@ -314,7 +310,7 @@ export function SkillsEducationSection() {
                   )}
                 </div>
               ) : (
-                <p className="font-mono text-[11px] tracking-[0.06em] text-white/40">
+                <p className="font-mono text-[11px] tracking-[0.06em] text-white/65">
                   Tip: Click any skill above to highlight matching projects.
                 </p>
               )}
@@ -337,7 +333,7 @@ export function SkillsEducationSection() {
         />
 
         <div ref={eduHeaderRef} className="mb-10 will-change-transform">
-          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/50 mb-2.5">
+          <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/65 mb-2.5">
             <span className="text-[#F2B705]">03.</span> Education &amp; Curriculum Vitae
           </p>
           <TypedHeading
@@ -384,7 +380,7 @@ export function SkillsEducationSection() {
             <h3 className="font-heading font-semibold text-[21px] tracking-[-0.015em] text-white">
               Junior Developer CV
             </h3>
-            <p className="font-mono text-[12px] text-white/50 mt-1.5">
+            <p className="font-mono text-[12px] text-white/65 mt-1.5">
               Basanta_Duwal_Junior_Developer_CV.pdf · Updated 2026
             </p>
           </div>

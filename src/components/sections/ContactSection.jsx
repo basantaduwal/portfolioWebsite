@@ -161,20 +161,20 @@ export function ContactSection() {
           )
           .fromTo(
             leftColRef.current,
-            { x: -64, y: 36, opacity: 0.12 },
-            { x: 0, y: 0, opacity: 1, ease: 'none', duration: 0.65 },
+            { x: -64, y: 36 },
+            { x: 0, y: 0, ease: 'none', duration: 0.65 },
             0.04
           )
           .fromTo(
             rightColRef.current,
-            { x: 64, y: 52, scale: 0.94, opacity: 0.12 },
-            { x: 0, y: 0, scale: 1, opacity: 1, ease: 'none', duration: 0.68 },
+            { x: 64, y: 52, scale: 0.94 },
+            { x: 0, y: 0, scale: 1, ease: 'none', duration: 0.68 },
             0.08
           )
           .fromTo(
             bottomBarRef.current,
-            { y: 24, opacity: 0 },
-            { y: 0, opacity: 1, ease: 'none', duration: 0.3 },
+            { y: 24 },
+            { y: 0, ease: 'none', duration: 0.3 },
             0.68
           );
       }
@@ -322,7 +322,7 @@ export function ContactSection() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 pb-16">
           <div ref={leftColRef} className="lg:col-span-5 space-y-6 will-change-transform">
             <div>
-              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/55 mb-2.5">
+              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/65 mb-2.5">
                 <span className="text-[#F2B705]">04.</span> Contact
               </p>
               <TypedHeading
@@ -348,7 +348,7 @@ export function ContactSection() {
                 <button
                   type="button"
                   onClick={handleCopyEmail}
-                  className="font-mono text-[12px] text-white/60 hover:text-[#F2B705] transition-colors cursor-pointer"
+                  className="font-mono text-[12px] text-white/70 hover:text-[#F2B705] transition-colors cursor-pointer"
                 >
                   {copied ? 'Copied' : 'Copy'}
                 </button>
@@ -388,12 +388,12 @@ export function ContactSection() {
                 </a>
               </div>
 
-              <p className="text-white/60 text-[14px]">{PROFILE.location}</p>
+              <p className="text-white/70 text-[14px]">{PROFILE.location}</p>
             </div>
           </div>
 
           <div ref={rightColRef} className="lg:col-span-7 will-change-transform">
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {submitMode ? (
                 <motion.div
                   key="submitted"
@@ -482,7 +482,7 @@ export function ContactSection() {
                     <div>
                       <label
                         htmlFor="contact-name"
-                        className="block font-mono text-[11px] uppercase tracking-[0.1em] text-white/60 mb-2"
+                        className="block font-mono text-[11px] uppercase tracking-[0.1em] text-white/70 mb-2"
                       >
                         Name
                       </label>
@@ -492,13 +492,13 @@ export function ContactSection() {
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         placeholder="Your name"
-                        className="w-full rounded-lg bg-[#050505]/85 border border-white/15 px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#F2B705]/70 transition-colors"
+                        className="w-full rounded-lg bg-[#050505]/85 border border-white/15 px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/50 focus:outline-none focus:border-[#F2B705]/70 transition-colors"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="contact-email"
-                        className="block font-mono text-[11px] uppercase tracking-[0.1em] text-white/60 mb-2"
+                        className="block font-mono text-[11px] uppercase tracking-[0.1em] text-white/70 mb-2"
                       >
                         Email
                       </label>
@@ -508,7 +508,7 @@ export function ContactSection() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="you@example.com"
-                        className="w-full rounded-lg bg-[#050505]/85 border border-white/15 px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#F2B705]/70 transition-colors"
+                        className="w-full rounded-lg bg-[#050505]/85 border border-white/15 px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/50 focus:outline-none focus:border-[#F2B705]/70 transition-colors"
                       />
                     </div>
                   </div>
@@ -516,7 +516,7 @@ export function ContactSection() {
                   <div>
                     <label
                       htmlFor="contact-message"
-                      className="block font-mono text-[11px] uppercase tracking-[0.1em] text-white/60 mb-2"
+                      className="block font-mono text-[11px] uppercase tracking-[0.1em] text-white/70 mb-2"
                     >
                       Message
                     </label>
@@ -526,7 +526,7 @@ export function ContactSection() {
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Tell me about the role or project..."
-                      className="w-full rounded-lg bg-[#050505]/85 border border-white/15 px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/30 focus:outline-none focus:border-[#F2B705]/70 transition-colors resize-none"
+                      className="w-full rounded-lg bg-[#050505]/85 border border-white/15 px-3.5 py-2.5 text-[15px] text-white placeholder:text-white/50 focus:outline-none focus:border-[#F2B705]/70 transition-colors resize-none"
                     />
                   </div>
 
@@ -537,7 +537,7 @@ export function ContactSection() {
                   )}
 
                   <div className="flex items-center justify-between gap-4 pt-1">
-                    <span className="font-mono text-[12px] text-white/45">
+                    <span className="font-mono text-[12px] text-white/65">
                       Reply within 24–48h
                     </span>
                     <motion.button
@@ -560,7 +560,7 @@ export function ContactSection() {
         {/* Quiet Footer */}
         <div
           ref={bottomBarRef}
-          className="pt-8 border-t border-white/[0.1] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-white/55 will-change-transform"
+          className="pt-8 border-t border-white/[0.1] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-white/70 will-change-transform"
         >
           <div className="flex flex-wrap items-center gap-2">
             <span>© 2026 {PROFILE.name}</span>
@@ -573,6 +573,7 @@ export function ContactSection() {
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Basanta Duwal GitHub profile"
               className="hover:text-white transition-colors"
             >
               GitHub

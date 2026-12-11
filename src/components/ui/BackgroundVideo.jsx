@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 
 // All-intra (every frame is a keyframe, 0 B-frames, muted) for instant O(1) cursor scrubbing
 const VIDEO_URL = '/assets/videos/hero-character.mp4';
+const POSTER_URL = '/assets/videos/hero-poster.webp';
 
 export function BackgroundVideo() {
   const containerRef = useRef(null);
@@ -14,28 +15,35 @@ export function BackgroundVideo() {
   const rafIdRef = useRef(null);
   const isVisibleRef = useRef(true);
   const userInteractedRef = useRef(false);
-  const [videoSrc, setVideoSrc] = useState(VIDEO_URL);
+  const [videoSrc, setVideoSrc] = useState(undefined);
+  const [videoReady, setVideoReady] = useState(false);
 
   useEffect(() => {
     let active = true;
     let objectUrl = null;
 
-    fetch(VIDEO_URL)
-      .then((res) => {
-        if (!res.ok) throw new Error('Failed to preload video');
-        return res.blob();
-      })
-      .then((blob) => {
-        if (!active) return;
-        objectUrl = URL.createObjectURL(blob);
-        setVideoSrc(objectUrl);
-      })
-      .catch(() => {
-        // Fallback smoothly to direct URL if fetch is unavailable
-      });
+    // Start single blob fetch right after first paint so the 31KB LCP poster and fonts load unimpeded
+    const startFetch = () => {
+      fetch(VIDEO_URL)
+        .then((res) => {
+          if (!res.ok) throw new Error('Failed to preload video');
+          return res.blob();
+        })
+        .then((blob) => {
+          if (!active) return;
+          objectUrl = URL.createObjectURL(blob);
+          setVideoSrc(objectUrl);
+        })
+        .catch(() => {
+          if (active) setVideoSrc(VIDEO_URL);
+        });
+    };
+
+    const timerId = window.setTimeout(startFetch, 120);
 
     return () => {
       active = false;
+      window.clearTimeout(timerId);
       if (objectUrl) {
         URL.revokeObjectURL(objectUrl);
       }
@@ -173,20 +181,51 @@ export function BackgroundVideo() {
     }
   };
 
+  const handleVideoFrameReady = () => {
+    if (!videoReady) {
+      setVideoReady(true);
+    }
+  };
+
+  const handleLoadedData = () => {
+    const video = videoRef.current;
+    if (video && Math.abs(video.currentTime - targetTimeRef.current) < 0.25) {
+      handleVideoFrameReady();
+    }
+  };
+
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
       className="absolute inset-0 z-0 overflow-hidden bg-black pointer-events-none"
     >
+      {/* High-priority resting frame (t = 1.80s) for instant first paint without sacrificing video quality */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={POSTER_URL}
+        alt=""
+        width={1280}
+        height={720}
+        fetchPriority="high"
+        decoding="async"
+        className={`absolute inset-0 w-full h-full object-cover object-center origin-bottom md:scale-[0.86] md:translate-x-[23%] lg:translate-x-[26%] transition-opacity duration-300 ${
+          videoReady ? 'opacity-0' : 'opacity-100'
+        }`}
+      />
       <video
         ref={videoRef}
         src={videoSrc}
+        poster={POSTER_URL}
         muted
         playsInline
-        preload="auto"
+        preload="none"
         onLoadedMetadata={handleLoadedMetadata}
-        className="w-full h-full object-cover object-center origin-bottom md:scale-[0.86] md:translate-x-[23%] lg:translate-x-[26%] will-change-transform"
+        onSeeked={handleVideoFrameReady}
+        onLoadedData={handleLoadedData}
+        className={`w-full h-full object-cover object-center origin-bottom md:scale-[0.86] md:translate-x-[23%] lg:translate-x-[26%] will-change-transform transition-opacity duration-300 ${
+          videoReady ? 'opacity-100' : 'opacity-0'
+        }`}
       />
       <div className="hidden md:block absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-black via-black/60 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent" />

@@ -60,7 +60,7 @@ export function EditorialRibbon() {
     >
       <div
         ref={trackRef}
-        className="flex w-max font-mono text-[11px] tracking-[0.22em] uppercase text-white/45 will-change-transform"
+        className="flex w-max font-mono text-[11px] tracking-[0.22em] uppercase text-white/65 will-change-transform"
       >
         <span className="pr-8">
           selected works · full-stack web · react &amp; next.js · node.js &amp; express · mongodb · basanta duwal ·

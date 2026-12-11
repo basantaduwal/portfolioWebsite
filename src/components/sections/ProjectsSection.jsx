@@ -90,7 +90,7 @@ function StackingProjectCard({
 
         {/* In-flow card meta header so 01 / 02 / 03 never overlaps the preview frame */}
         <div className="relative z-10 flex items-center justify-between gap-4 mb-5 sm:mb-6">
-          <div className="flex items-center gap-2 font-mono text-[12px] text-white/55 min-w-0">
+          <div className="flex items-center gap-2 font-mono text-[12px] text-white/65 min-w-0">
             <span className="shrink-0">{project.category}</span>
             <span aria-hidden="true" className="shrink-0">
               ·
@@ -101,7 +101,7 @@ function StackingProjectCard({
           <span
             data-card-index
             aria-hidden="true"
-            className="shrink-0 font-heading font-semibold text-[24px] sm:text-[30px] lg:text-[34px] leading-none tabular-nums text-white/25 group-hover:text-[#F2B705]/70 transition-colors duration-300 will-change-transform"
+            className="shrink-0 font-heading font-semibold text-[24px] sm:text-[30px] lg:text-[34px] leading-none tabular-nums text-white/55 group-hover:text-[#F2B705]/80 transition-colors duration-300 will-change-transform"
           >
             {project.index}
           </span>
@@ -134,7 +134,7 @@ function StackingProjectCard({
 
               <p
                 data-card-copy
-                className="font-mono text-[12px] text-white/45 mt-5 leading-relaxed will-change-transform"
+                className="font-mono text-[12px] text-white/65 mt-5 leading-relaxed will-change-transform"
               >
                 {(project.stack || []).join(' · ')}
               </p>
@@ -143,6 +143,7 @@ function StackingProjectCard({
             <div data-card-copy className="flex flex-wrap items-center gap-4 pt-2 will-change-transform">
               <Link
                 href={`/projects/${project.id}`}
+                aria-label={`Explore ${project.title} case study`}
                 className="inline-flex items-center justify-center gap-2 bg-[#F2B705] text-[#050505] rounded-full text-[14px] font-semibold px-5 py-2.5 hover:bg-[#f7c83b] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Explore project</span>
@@ -153,6 +154,7 @@ function StackingProjectCard({
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={`Open ${project.title} live site`}
                 className="inline-flex items-center gap-1.5 text-[14px] font-medium text-white/85 hover:text-[#F2B705] transition-colors whitespace-nowrap shrink-0"
               >
                 <span>Live site</span>
@@ -164,7 +166,8 @@ function StackingProjectCard({
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[13px] font-medium text-white/60 hover:text-white transition-colors whitespace-nowrap shrink-0"
+                  aria-label={`View ${project.title} source code on GitHub`}
+                  className="inline-flex items-center gap-1 text-[13px] font-medium text-white/70 hover:text-white transition-colors whitespace-nowrap shrink-0"
                 >
                   <span>GitHub</span>
                   <span aria-hidden="true">↗</span>
@@ -174,7 +177,8 @@ function StackingProjectCard({
               <button
                 type="button"
                 onClick={() => onSelect(project)}
-                className="inline-flex items-center text-[13px] text-white/55 hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                aria-label={`View details for ${project.title}`}
+                className="inline-flex items-center text-[13px] text-white/70 hover:text-white underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Details
               </button>
@@ -230,10 +234,9 @@ export function ProjectsSection() {
 
         gsap.fromTo(
           sectionHeaderRef.current,
-          { y: 40, opacity: 0.1 },
+          { y: 40 },
           {
             y: 0,
-            opacity: 1,
             ease: 'none',
             scrollTrigger: {
               trigger: sectionHeaderRef.current,
@@ -280,10 +283,9 @@ export function ProjectsSection() {
         if (copyNodes.length > 0) {
           gsap.fromTo(
             copyNodes,
-            { y: 24, opacity: 0 },
+            { y: 24 },
             {
               y: 0,
-              opacity: 1,
               duration: 0.65,
               stagger: 0.06,
               ease: 'power3.out',
@@ -369,7 +371,7 @@ export function ProjectsSection() {
           className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-14"
         >
           <div>
-            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/50 mb-2.5">
+            <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-white/65 mb-2.5">
               <span className="text-[#F2B705]">01.</span> Selected Work
             </p>
             <TypedHeading
@@ -456,7 +458,7 @@ export function ProjectsSection() {
             >
               <div className="flex items-start justify-between gap-4 mb-5">
                 <div>
-                  <div className="flex items-center gap-2 font-mono text-[12px] text-white/50 mb-1.5">
+                  <div className="flex items-center gap-2 font-mono text-[12px] text-white/65 mb-1.5">
                     <span className="tabular-nums text-[#F2B705]">
                       {selectedProject.index}
                     </span>
@@ -487,7 +489,7 @@ export function ProjectsSection() {
               <ProjectVisual project={selectedProject} />
 
               <div className="mt-6 space-y-4">
-                <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">
+                <h4 className="font-mono text-[11px] uppercase tracking-[0.14em] text-white/65">
                   Key Contributions
                 </h4>
                 <ul className="space-y-2.5 text-[15px] leading-relaxed text-white/85">
@@ -503,7 +505,7 @@ export function ProjectsSection() {
               </div>
 
               <div className="mt-6 pt-5 border-t border-white/10">
-                <p className="font-mono text-[12px] text-white/45 mb-4">
+                <p className="font-mono text-[12px] text-white/65 mb-4">
                   Stack: {(selectedProject.stack || []).join(' · ')}
                 </p>
 

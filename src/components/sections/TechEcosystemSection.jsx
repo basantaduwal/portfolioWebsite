@@ -96,7 +96,7 @@ const ROW_TWO = [
     name: 'HTML5',
     role: 'MARKUP',
     icon: (
-      <span className="inline-flex items-center justify-center w-5 h-5 rounded-[4px] bg-[#E34F26] text-white font-mono text-[9px] font-bold leading-none">
+      <span className="inline-flex items-center justify-center w-5 h-5 rounded-[4px] bg-[#E34F26] text-[#050505] font-mono text-[9px] font-bold leading-none">
         H5
       </span>
     ),
@@ -155,7 +155,7 @@ function TechCard({ item }) {
         {item.name}
       </span>
       <span aria-hidden="true" className="h-4 w-px bg-white/15 shrink-0" />
-      <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-white/45 whitespace-nowrap">
+      <span className="font-mono text-[10px] tracking-[0.14em] uppercase text-white/65 whitespace-nowrap">
         {item.role}
       </span>
     </div>
@@ -180,9 +180,8 @@ export function TechEcosystemSection() {
       if (headerRef.current) {
         gsap.fromTo(
           headerRef.current,
-          { opacity: 0, y: 42, scale: 0.96 },
+          { y: 42, scale: 0.96 },
           {
-            opacity: 1,
             y: 0,
             scale: 1,
             ease: 'none',

@@ -1,13 +1,27 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function ProjectVisual({ project }) {
   const viewportRef = useRef(null);
   const [viewportMode, setViewportMode] = useState('desktop');
   const [containerWidth, setContainerWidth] = useState(520);
+  const [shouldMount, setShouldMount] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [slowLoad, setSlowLoad] = useState(false);
+
+  const attachIframeProps = useCallback((node) => {
+    if (node && 'credentialless' in node) {
+      node.credentialless = true;
+    }
+  }, []);
+
+  const handleModeChange = (mode) => {
+    if (mode === viewportMode) return;
+    setViewportMode(mode);
+    setLoaded(false);
+    setSlowLoad(false);
+  };
 
   useEffect(() => {
     const el = viewportRef.current;
@@ -21,18 +35,33 @@ export function ProjectVisual({ project }) {
     };
 
     updateSize();
-    const observer = new ResizeObserver(updateSize);
-    observer.observe(el);
-    return () => observer.disconnect();
+    const resizeObserver = new ResizeObserver(updateSize);
+    resizeObserver.observe(el);
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setShouldMount(true);
+          visibilityObserver.disconnect();
+        }
+      },
+      { rootMargin: '120px 0px', threshold: 0.01 }
+    );
+    visibilityObserver.observe(el);
+
+    return () => {
+      resizeObserver.disconnect();
+      visibilityObserver.disconnect();
+    };
   }, []);
 
   useEffect(() => {
-    if (loaded) return;
+    if (!shouldMount || loaded) return;
     const timer = window.setTimeout(() => {
       setSlowLoad(true);
     }, 6500);
     return () => window.clearTimeout(timer);
-  }, [loaded]);
+  }, [shouldMount, loaded]);
 
   const isMobile = viewportMode === 'mobile';
   const desktopScale = containerWidth / 1280;
@@ -50,7 +79,7 @@ export function ProjectVisual({ project }) {
           <span className="h-2.5 w-2.5 rounded-full bg-[#27C93F]/85" />
         </div>
 
-        <span className="font-mono text-[11px] text-white/60 px-3 py-0.5 rounded-md border border-white/[0.08] bg-white/[0.03] truncate max-w-[42%] sm:max-w-[50%]">
+        <span className="font-mono text-[11px] text-white/65 px-3 py-0.5 rounded-md border border-white/[0.08] bg-white/[0.03] truncate max-w-[42%] sm:max-w-[50%]">
           {project.displayUrl}
         </span>
 
@@ -62,24 +91,24 @@ export function ProjectVisual({ project }) {
         >
           <button
             type="button"
-            onClick={() => setViewportMode('desktop')}
+            onClick={() => handleModeChange('desktop')}
             aria-pressed={!isMobile}
             className={`px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider rounded-[4px] transition-colors cursor-pointer whitespace-nowrap ${
               !isMobile
                 ? 'bg-[#F2B705] text-[#050505] font-semibold'
-                : 'text-white/55 hover:text-white'
+                : 'text-white/65 hover:text-white'
             }`}
           >
             Desktop
           </button>
           <button
             type="button"
-            onClick={() => setViewportMode('mobile')}
+            onClick={() => handleModeChange('mobile')}
             aria-pressed={isMobile}
             className={`px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider rounded-[4px] transition-colors cursor-pointer whitespace-nowrap ${
               isMobile
                 ? 'bg-[#F2B705] text-[#050505] font-semibold'
-                : 'text-white/55 hover:text-white'
+                : 'text-white/65 hover:text-white'
             }`}
           >
             Mobile
@@ -109,58 +138,65 @@ export function ProjectVisual({ project }) {
             <span className="font-heading text-[20px] text-white">
               {project.title}
             </span>
-            <span className="font-mono text-[11px] text-white/50 mt-1">
-              {slowLoad
-                ? `Waking ${project.displayUrl} — click to open directly ↗`
-                : `Loading ${project.displayUrl}...`}
+            <span className="font-mono text-[11px] text-white/65 mt-1">
+              {!shouldMount
+                ? `Live preview · ${project.displayUrl}`
+                : slowLoad
+                  ? `Waking ${project.displayUrl} — click to open directly ↗`
+                  : `Loading ${project.displayUrl}...`}
             </span>
           </div>
 
-          {isMobile ? (
-            <div className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(242,183,5,0.08),transparent_68%)]">
-              <div
-                style={{
-                  width: `${390 * mobileScale}px`,
-                  height: `${740 * mobileScale}px`,
-                }}
-                className="relative rounded-xl border border-white/20 bg-white overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.8)]"
-              >
-                <iframe
-                  src={project.liveUrl}
-                  title={`${project.title} mobile website preview`}
-                  loading="lazy"
-                  tabIndex={-1}
-                  onLoad={() => setLoaded(true)}
+          {shouldMount &&
+            (isMobile ? (
+              <div className="relative w-full h-full flex items-center justify-center bg-[radial-gradient(circle_at_center,rgba(242,183,5,0.08),transparent_68%)]">
+                <div
                   style={{
-                    width: '390px',
-                    height: '740px',
-                    transform: `scale(${mobileScale})`,
-                    transformOrigin: 'top left',
+                    width: `${390 * mobileScale}px`,
+                    height: `${740 * mobileScale}px`,
                   }}
-                  className={`border-0 pointer-events-none select-none bg-white transition-opacity duration-500 ${
-                    loaded ? 'opacity-100' : 'opacity-0'
-                  }`}
-                />
+                  className="relative rounded-xl border border-white/20 bg-white overflow-hidden shadow-[0_12px_36px_rgba(0,0,0,0.8)]"
+                >
+                  <iframe
+                    ref={attachIframeProps}
+                    src={project.liveUrl}
+                    title={`${project.title} mobile website preview`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    tabIndex={-1}
+                    onLoad={() => setLoaded(true)}
+                    style={{
+                      width: '390px',
+                      height: '740px',
+                      transform: `scale(${mobileScale})`,
+                      transformOrigin: 'top left',
+                    }}
+                    className={`border-0 pointer-events-none select-none bg-white transition-opacity duration-500 ${
+                      loaded ? 'opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                </div>
               </div>
-            </div>
-          ) : (
-            <iframe
-              src={project.liveUrl}
-              title={`${project.title} live website preview`}
-              loading="lazy"
-              tabIndex={-1}
-              onLoad={() => setLoaded(true)}
-              style={{
-                width: '1280px',
-                height: '720px',
-                transform: `scale(${desktopScale})`,
-                transformOrigin: 'top left',
-              }}
-              className={`border-0 pointer-events-none select-none bg-white transition-opacity duration-500 ${
-                loaded ? 'opacity-100' : 'opacity-0'
-              }`}
-            />
-          )}
+            ) : (
+              <iframe
+                ref={attachIframeProps}
+                src={project.liveUrl}
+                title={`${project.title} live website preview`}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                tabIndex={-1}
+                onLoad={() => setLoaded(true)}
+                style={{
+                  width: '1280px',
+                  height: '720px',
+                  transform: `scale(${desktopScale})`,
+                  transformOrigin: 'top left',
+                }}
+                className={`border-0 pointer-events-none select-none bg-white transition-opacity duration-500 ${
+                  loaded ? 'opacity-100' : 'opacity-0'
+                }`}
+              />
+            ))}
 
           {/* Subtle hover overlay indicating click-through to live URL */}
           <div
