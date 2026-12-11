@@ -34,13 +34,13 @@ const siteUrl = process.env.APP_URL || 'https://basantaduwal.vercel.app';
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: 'Basanta Duwal — Web Developer Portfolio',
+    default: 'Basanta Duwal | Portfolio',
     template: '%s · Basanta Duwal',
   },
   description:
     'Portfolio of Basanta Duwal — BSc (Hons) IT student and full-stack web developer building responsive applications with React, Next.js, Node.js, and MongoDB.',
   openGraph: {
-    title: 'Basanta Duwal — Web Developer Portfolio',
+    title: 'Basanta Duwal | Portfolio',
     description:
       'Portfolio of Basanta Duwal — BSc (Hons) IT student and full-stack web developer building responsive applications with React, Next.js, Node.js, and MongoDB.',
     url: siteUrl,
@@ -49,7 +49,7 @@ export const metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Basanta Duwal — Web Developer Portfolio',
+    title: 'Basanta Duwal | Portfolio',
     description:
       'Full-stack and frontend web applications built with React, Next.js, Node.js, Express.js, and MongoDB.',
   },

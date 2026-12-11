@@ -78,7 +78,8 @@ npm run lint
 portfolioWebsite/
 ├── public/
 │   ├── assets/
-│   │   └── aistudio/              # CV PDF and video assets
+│   │   ├── cv/                    # CV PDF
+│   │   └── videos/                # Background videos
 │   └── favicon.ico
 ├── src/
 │   ├── app/
@@ -87,8 +88,10 @@ portfolioWebsite/
 │   │   └── page.jsx               # Home page composing all sections
 │   ├── components/
 │   │   ├── common/
-│   │   │   ├── CursorGlow.jsx     # Reactive cursor aura and click ripples
-│   │   │   └── MotionProvider.jsx # Reduced-motion configuration wrapper
+│   │   │   ├── CursorGlow.jsx          # Reactive cursor aura and click ripples
+│   │   │   ├── MotionProvider.jsx    # Reduced-motion configuration wrapper
+│   │   │   ├── ScrollReset.jsx       # Scroll-to-top on route change
+│   │   │   └── SmoothScrollProvider.jsx # Lenis + GSAP ScrollTrigger setup
 │   │   ├── layout/
 │   │   │   ├── EditorialRibbon.jsx
 │   │   │   └── Navbar.jsx
@@ -100,7 +103,8 @@ portfolioWebsite/
 │   │   │   └── TechEcosystemSection.jsx
 │   │   └── ui/
 │   │       ├── BackgroundVideo.jsx
-│   │       └── ProjectVisual.jsx
+│   │       ├── ProjectVisual.jsx
+│   │       └── TypedHeading.jsx
 │   ├── data/
 │   │   └── portfolioData.js       # Profile, projects, skills, and education data
 │   └── hooks/
@@ -117,7 +121,7 @@ portfolioWebsite/
 - Update profile, education, skills, projects, and social links in `src/data/portfolioData.js`.
 - Edit page sections under `src/components/sections/`, UI widgets under `src/components/ui/`, and layout chrome under `src/components/layout/`.
 - Adjust global styles and animations in `src/app/globals.css`.
-- Replace media and CV assets under `public/assets/aistudio/`.
+- Replace media and CV assets under `public/assets/` (`cv/` for the PDF, `videos/` for clips).
 
 ## Contact
 
