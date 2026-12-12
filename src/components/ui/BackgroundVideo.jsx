@@ -200,33 +200,35 @@ export function BackgroundVideo() {
       aria-hidden="true"
       className="absolute inset-0 z-0 overflow-hidden bg-black pointer-events-none"
     >
-      {/* High-priority resting frame (t = 1.80s) for instant first paint without sacrificing video quality */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={POSTER_URL}
-        alt=""
-        width={1280}
-        height={720}
-        fetchPriority="high"
-        decoding="async"
-        className={`absolute inset-0 w-full h-full object-cover object-center origin-bottom md:scale-[0.86] md:translate-x-[23%] lg:translate-x-[26%] transition-opacity duration-300 ${
-          videoReady ? 'opacity-0' : 'opacity-100'
-        }`}
-      />
-      <video
-        ref={videoRef}
-        src={videoSrc}
-        poster={POSTER_URL}
-        muted
-        playsInline
-        preload="none"
-        onLoadedMetadata={handleLoadedMetadata}
-        onSeeked={handleVideoFrameReady}
-        onLoadedData={handleLoadedData}
-        className={`w-full h-full object-cover object-center origin-bottom md:scale-[0.86] md:translate-x-[23%] lg:translate-x-[26%] will-change-transform transition-opacity duration-300 ${
-          videoReady ? 'opacity-100' : 'opacity-0'
-        }`}
-      />
+      <div className="relative w-full h-full origin-bottom md:scale-[0.86] md:translate-x-[23%] lg:translate-x-[26%] will-change-transform">
+        {/* High-priority resting frame (t = 1.80s) for instant first paint without sacrificing video quality */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={POSTER_URL}
+          alt=""
+          width={1280}
+          height={720}
+          fetchPriority="high"
+          decoding="async"
+          className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,calc(100vh*16/9))] min-h-full h-auto aspect-video max-w-none object-cover object-center transition-opacity duration-300 ${
+            videoReady ? 'opacity-0' : 'opacity-100'
+          }`}
+        />
+        <video
+          ref={videoRef}
+          src={videoSrc}
+          poster={POSTER_URL}
+          muted
+          playsInline
+          preload="none"
+          onLoadedMetadata={handleLoadedMetadata}
+          onSeeked={handleVideoFrameReady}
+          onLoadedData={handleLoadedData}
+          className={`absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[max(100%,calc(100vh*16/9))] min-h-full h-auto aspect-video max-w-none object-cover object-center transition-opacity duration-300 ${
+            videoReady ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+      </div>
       <div className="hidden md:block absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-black via-black/60 to-transparent" />
       <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#050505] via-[#050505]/70 to-transparent" />
     </div>
